@@ -1,7 +1,6 @@
-use gloo_console::log;
 use image::{
-    imageops::FilterType, DynamicImage, EncodableLayout, GenericImageView, ImageBuffer,
-    ImageFormat, ImageOutputFormat, Rgba,
+    imageops::FilterType, DynamicImage, EncodableLayout, GenericImageView, ImageFormat,
+    ImageOutputFormat,
 };
 use num::integer::Roots;
 use std::io::Cursor;
