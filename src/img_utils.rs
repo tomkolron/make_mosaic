@@ -1,5 +1,6 @@
+use gloo_console::log;
 use image::{
-    imageops::FilterType, DynamicImage, EncodableLayout, GenericImageView, ImageFormat,
+    imageops::FilterType, DynamicImage, EncodableLayout, GenericImageView, ImageError, ImageFormat,
     ImageOutputFormat, Rgba,
 };
 use num::integer::Roots;
@@ -29,12 +30,20 @@ pub fn img_to_base64(img: DynamicImage) -> String {
     format!("data:image/png;base64,{}", res_base64)
 }
 
-pub fn base64_to_img(base64_img: &str) -> DynamicImage {
+pub fn base64_to_img(base64_img: &str) -> Result<DynamicImage, ()> {
     let base64_img = base64_img.replace("data:image/png;base64,", "");
-    let bytes = base64::decode(base64_img).unwrap();
-    let img = image::load_from_memory_with_format(bytes.as_bytes(), ImageFormat::Png).unwrap();
+    let bytes = match base64::decode(base64_img) {
+        Ok(bytes) => bytes,
+        Err(_e) => return Err(()),
+    };
 
-    img
+    let output_img: DynamicImage =
+        match image::load_from_memory_with_format(bytes.as_bytes(), ImageFormat::Png) {
+            Ok(img) => img,
+            Err(_e) => return Err(()),
+        };
+
+    Ok(output_img)
 }
 
 // Takes a Rgba color and a vector of colors and returns the closest color to the to the single Rgba value

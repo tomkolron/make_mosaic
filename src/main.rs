@@ -1,28 +1,85 @@
 use gloo_console::log;
 use image::{DynamicImage, GenericImageView, RgbImage};
 use reqwasm::http::Request;
-use web_sys::console::log;
+use wasm_bindgen::JsCast;
 use yew::prelude::*;
+
 mod img_utils;
 use img_utils::{base64_to_img, get_wanted_color, img_to_base64};
+
+use web_sys::{console::log, Blob, FileReader, HtmlInputElement};
 // use web_sys::{Blob, EventListener, File, FileList, FileReader, HtmlInputElement};
 
 #[function_component]
 fn App() -> Html {
-    let base64_str = use_state(|| String::from(""));
+    let mosaic_output = use_state(|| String::from(""));
+
+    let input_img = use_state(|| None);
+    let input_img_clone = input_img.clone();
+
+    let dataset_name = use_state(|| None);
+    let dataset_name_clone = dataset_name.clone();
+
     let tile_size: u32 = 16;
 
-    let data_set_name = "emojis";
-    let input_img_file = "tupac_64";
+    // let data_set_name = "emojis";
 
-    let test_time = {
-        let base64_str = base64_str.clone();
+    // let handle_file_input = Callback::from(move |event: Event| {
+    //     let value = event
+    //         .target()
+    //         .unwrap()
+    //         .unchecked_into::<HtmlInputElement>()
+    //         .files()
+    //         .unwrap()
+    //         .item(0)
+    //         .unwrap();
+    //
+    //     let reader = FileReader::new().unwrap();
+    //     // let function = Function::new_with_args(
+    //     //     "reader",
+    //     //     "setTimeout(function() {console.log(reader.onload)}, 2000);",
+    //     // );
+    //     // reader.set_onload(Some(&function));
+    //
+    //     reader.read_as_data_url(&value).unwrap();
+    //     for i in 0..10000 {
+    //         log!(i);
+    //     }
+    //     log!(reader.result().unwrap());
+    //     log!(value);
+    // });
+
+    let handle_input_img = Callback::from(move |event: InputEvent| {
+        let value = event
+            .target()
+            .unwrap()
+            .unchecked_into::<HtmlInputElement>()
+            .value();
+        input_img.set(Some(value));
+    });
+
+    let handle_dataset_select = Callback::from(move |event: InputEvent| {
+        let value = event
+            .target()
+            .unwrap()
+            .unchecked_into::<HtmlInputElement>()
+            .value();
+        dataset_name.set(Some(value));
+        // input_img.set(Some(value));
+    });
+
+    let create_mosaic = {
+        let mosaic_output = mosaic_output.clone();
+        let input_img = input_img_clone.clone();
+        let dataset_name = dataset_name_clone.clone();
         Callback::from(move |_| {
-            let base64_str = base64_str.clone();
+            let mosaic_output = mosaic_output.clone();
+            let input_img = input_img.clone();
+            let data_set_name = dataset_name.clone();
 
             wasm_bindgen_futures::spawn_local(async move {
                 // get data set of images (tiles in the mosaic)
-                let data_set_url = &format!("imgs/{}/base64.txt", data_set_name);
+                let data_set_url = &format!("imgs/{}/base64.txt", data_set_name.as_ref().unwrap());
                 let data_set = Request::get(data_set_url)
                     .send()
                     .await
@@ -32,18 +89,9 @@ fn App() -> Html {
                     .unwrap();
 
                 // get list of avrage color of each image
-                let avg_color_url = &format!("imgs/{}/avg_colors.txt", data_set_name);
+                let avg_color_url =
+                    &format!("imgs/{}/avg_colors.txt", data_set_name.as_ref().unwrap());
                 let avg_colors = Request::get(avg_color_url)
-                    .send()
-                    .await
-                    .unwrap()
-                    .text()
-                    .await
-                    .unwrap();
-
-                // get input image
-                let input_img_url = &format!("imgs/inputs/{}.txt", input_img_file);
-                let input_img = Request::get(input_img_url)
                     .send()
                     .await
                     .unwrap()
@@ -66,8 +114,19 @@ fn App() -> Html {
                     avg_colors_vec.push(rgb_arr);
                 }
 
+                let input_img_base64 = input_img
+                    .as_ref()
+                    .unwrap_or(&String::from(""))
+                    .replace("\n ", "")
+                    .replace(" ", "");
                 // clean input image base64
-                let input_img = base64_to_img(&input_img.replace("\n", ""));
+                let input_img: DynamicImage = match base64_to_img(&input_img_base64) {
+                    Ok(img) => img,
+                    Err(_e) => {
+                        log!("there was an error decoding your base64");
+                        RgbImage::new(64, 64).into()
+                    }
+                };
 
                 // create empty image for mosaic
                 let mut new_image = RgbImage::new(
@@ -86,7 +145,7 @@ fn App() -> Html {
                         let wanted_color = get_wanted_color(pixel, &avg_colors_vec);
 
                         let tile_img_base64 = String::from(base64_imgs[wanted_color]);
-                        let tile_img = base64_to_img(&tile_img_base64).to_rgb8();
+                        let tile_img = base64_to_img(&tile_img_base64).unwrap().to_rgb8();
 
                         image::imageops::overlay(&mut new_image, &tile_img, tile_x, tile_y);
                     }
@@ -98,38 +157,22 @@ fn App() -> Html {
                 let new_image_base64 = img_to_base64(new_image_dynamic);
 
                 // set the base64 that will be displayed
-                base64_str.set(new_image_base64);
+                mosaic_output.set(new_image_base64);
             });
         })
     };
 
-    // let file_reader = {
-    //     move |file: Event| {
-    //         let reader = FileReader::new().unwrap();
-    //         let target = file.target().unwrap();
-    //         let file = target
-    //             .unchecked_into::<HtmlInputElement>()
-    //             .files()
-    //             .unwrap()
-    //             .item(0);
-    //
-    //         let function = Function::new_with_args(
-    //             "reader",
-    //             "setTimeout(function() {console.log(reader.onload)}, 2000);",
-    //         );
-    //         reader.set_onload(Some(&function));
-    //
-    //         reader
-    //             .read_as_data_url(&file.unwrap().try_into().unwrap())
-    //             .unwrap();
-    //     }
-    // };
-
     html! {
         <div>
-            <button onclick={test_time}>{ "test mosaic" }</button>
-            <img src={format!("{}", base64_str.as_str())}/>
-            // <input type="file" onchange={file_reader}/>
+            <button onclick={create_mosaic}>{ "create mosaic" }</button>
+            // <img src={format!("{}", mosaic_output.as_str())}/>
+            <div style={format!("height: 512px; width: 512px; background-image: url('{}'); background-size: cover; background-color: red", mosaic_output.as_str())}></div>
+            <input type="text" oninput={handle_input_img} placeholder="input img in base64"/>
+            <select oninput={handle_dataset_select}>
+                <option value="emojis">{"emojis"}</option>
+                <option value="cats">{"cats"}</option>
+            </select>
+            // <input type="file" onchange={handle_file_input}/>
         </div>
     }
 }
