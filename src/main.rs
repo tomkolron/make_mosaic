@@ -1,21 +1,22 @@
 use gloo_console::log;
 use image::{DynamicImage, GenericImageView, RgbImage};
 use reqwasm::http::Request;
-use wasm_bindgen::JsCast;
+use wasm_bindgen::{closure::Closure, JsCast};
 use yew::prelude::*;
 
 mod img_utils;
 use img_utils::{base64_to_img, get_wanted_color, img_to_base64};
 
-use web_sys::{console::log, Blob, FileReader, HtmlInputElement};
+use js_sys::Function;
+use web_sys::{console::log, window, Blob, Document, FileReader, HtmlInputElement};
 // use web_sys::{Blob, EventListener, File, FileList, FileReader, HtmlInputElement};
 
 #[function_component]
 fn App() -> Html {
     let mosaic_output = use_state(|| String::from(""));
 
-    let input_img = use_state(|| None);
-    let input_img_clone = input_img.clone();
+    // let input_img = use_state(|| None);
+    // let input_img_clone = input_img.clone();
 
     let dataset_name = use_state(|| None);
     let dataset_name_clone = dataset_name.clone();
@@ -24,39 +25,42 @@ fn App() -> Html {
 
     // let data_set_name = "emojis";
 
-    // let handle_file_input = Callback::from(move |event: Event| {
-    //     let value = event
-    //         .target()
-    //         .unwrap()
-    //         .unchecked_into::<HtmlInputElement>()
-    //         .files()
-    //         .unwrap()
-    //         .item(0)
-    //         .unwrap();
-    //
-    //     let reader = FileReader::new().unwrap();
-    //     // let function = Function::new_with_args(
-    //     //     "reader",
-    //     //     "setTimeout(function() {console.log(reader.onload)}, 2000);",
-    //     // );
-    //     // reader.set_onload(Some(&function));
-    //
-    //     reader.read_as_data_url(&value).unwrap();
-    //     for i in 0..10000 {
-    //         log!(i);
-    //     }
-    //     log!(reader.result().unwrap());
-    //     log!(value);
-    // });
-
-    let handle_input_img = Callback::from(move |event: InputEvent| {
+    let handle_file_input = Callback::from(move |event: Event| {
         let value = event
             .target()
             .unwrap()
             .unchecked_into::<HtmlInputElement>()
-            .value();
-        input_img.set(Some(value));
+            .files()
+            .unwrap()
+            .get(0)
+            .unwrap();
+
+        let reader = FileReader::new().unwrap();
+
+        reader.read_as_data_url(&value).unwrap();
+
+        // let function =
+        //     Function::new_with_args("reader", "console.log(reader.currentTarget.result);");
+        let function = Function::new_with_args(
+            "reader",
+            "document.querySelector('.base64_decoder').innerHTML = reader.currentTarget.result;",
+        );
+        // let function = Function::new_with_args(
+        //     "reader",
+        //     "document.querySelector('input[type=text]').value = reader.currentTarget.result;",
+        // );
+
+        reader.set_onload(Some(&function));
     });
+
+    // let handle_input_img = Callback::from(move |event: Event| {
+    //     let value = event
+    //         .target()
+    //         .unwrap()
+    //         .unchecked_into::<HtmlInputElement>()
+    //         .value();
+    //     input_img.set(Some(value));
+    // });
 
     let handle_dataset_select = Callback::from(move |event: InputEvent| {
         let value = event
@@ -70,12 +74,13 @@ fn App() -> Html {
 
     let create_mosaic = {
         let mosaic_output = mosaic_output.clone();
-        let input_img = input_img_clone.clone();
         let dataset_name = dataset_name_clone.clone();
+        // let input_img = input_img_clone.clone();
+
         Callback::from(move |_| {
             let mosaic_output = mosaic_output.clone();
-            let input_img = input_img.clone();
             let data_set_name = dataset_name.clone();
+            // let input_img = input_img.clone();
 
             wasm_bindgen_futures::spawn_local(async move {
                 // get data set of images (tiles in the mosaic)
@@ -99,6 +104,14 @@ fn App() -> Html {
                     .await
                     .unwrap();
 
+                let window = window().unwrap();
+                let document = window.document().unwrap();
+
+                let input_img_2 = Document::query_selector(&document, ".base64_decoder")
+                    .unwrap()
+                    .unwrap()
+                    .inner_html();
+
                 // Split data_set images into vector
                 let base64_imgs: Vec<&str> = data_set.split("\n").collect();
 
@@ -114,11 +127,13 @@ fn App() -> Html {
                     avg_colors_vec.push(rgb_arr);
                 }
 
-                let input_img_base64 = input_img
-                    .as_ref()
-                    .unwrap_or(&String::from(""))
-                    .replace("\n ", "")
-                    .replace(" ", "");
+                // let input_img_base64 = input_img
+                //     .as_ref()
+                //     .unwrap()
+                //     .replace("\n ", "")
+                //     .replace(" ", "");
+                let input_img_base64 = input_img_2.replace("\n ", "").replace(" ", "");
+
                 // clean input image base64
                 let input_img: DynamicImage = match base64_to_img(&input_img_base64) {
                     Ok(img) => img,
@@ -166,13 +181,14 @@ fn App() -> Html {
         <div>
             <button onclick={create_mosaic}>{ "create mosaic" }</button>
             // <img src={format!("{}", mosaic_output.as_str())}/>
-            <div style={format!("height: 512px; width: 512px; background-image: url('{}'); background-size: cover; background-color: red", mosaic_output.as_str())}></div>
-            <input type="text" oninput={handle_input_img} placeholder="input img in base64"/>
+            <div class={"img"} style={format!("background-image: url({})", mosaic_output.as_str())}/>
+            // <input type="text" onchange={handle_input_img} placeholder="input img in base64"/>
             <select oninput={handle_dataset_select}>
                 <option value="emojis">{"emojis"}</option>
                 <option value="cats">{"cats"}</option>
             </select>
-            // <input type="file" onchange={handle_file_input}/>
+            <div class="base64_decoder" style="display: none;"></div>
+            <input type="file" onchange={handle_file_input}/>
         </div>
     }
 }

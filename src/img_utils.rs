@@ -1,3 +1,4 @@
+use base64_light::*;
 use gloo_console::log;
 use image::{
     imageops::FilterType, DynamicImage, EncodableLayout, GenericImageView, ImageError, ImageFormat,
@@ -5,6 +6,7 @@ use image::{
 };
 use num::integer::Roots;
 use std::io::Cursor;
+use web_sys::console::log;
 
 // Takes and image and a 2 u32 vector and returns a base64 string of the resized image
 pub fn resize_img(mut img: DynamicImage, output_size: (u32, u32)) -> DynamicImage {
@@ -26,16 +28,13 @@ pub fn img_to_base64(img: DynamicImage) -> String {
     let mut img_bytes: Vec<u8> = Vec::new();
     img.write_to(&mut Cursor::new(&mut img_bytes), ImageOutputFormat::Png)
         .unwrap();
-    let res_base64 = base64::encode(img_bytes);
+    let res_base64 = base64_encode_bytes(&img_bytes);
     format!("data:image/png;base64,{}", res_base64)
 }
 
 pub fn base64_to_img(base64_img: &str) -> Result<DynamicImage, ()> {
     let base64_img = base64_img.replace("data:image/png;base64,", "");
-    let bytes = match base64::decode(base64_img) {
-        Ok(bytes) => bytes,
-        Err(_e) => return Err(()),
-    };
+    let bytes = base64_decode(&base64_img);
 
     let output_img: DynamicImage =
         match image::load_from_memory_with_format(bytes.as_bytes(), ImageFormat::Png) {
