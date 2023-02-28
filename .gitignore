@@ -1,4 +1,5 @@
 /target
 /dist
 /imgs
+/test_imgs
 Cargo.lock

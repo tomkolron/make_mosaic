@@ -32,14 +32,24 @@ pub fn img_to_base64(img: DynamicImage) -> String {
     format!("data:image/png;base64,{}", res_base64)
 }
 
-pub fn base64_to_img(base64_img: &str) -> Result<DynamicImage, ()> {
-    let base64_img = base64_img.replace("data:image/png;base64,", "");
-    let bytes = base64_decode(&base64_img);
+pub fn base64_to_img(base64_img: &str) -> Result<DynamicImage, String> {
+    let mut image_format: ImageFormat;
+    let mut base64_bytes = String::new();
+    if base64_img.contains("data:image/png;base64,") {
+        image_format = ImageFormat::Png;
+        base64_bytes = base64_img.replace("data:image/png;base64,", "");
+    } else if base64_img.contains("data:image/jpeg;base64,") {
+        image_format = ImageFormat::Jpeg;
+        base64_bytes = base64_img.replace("data:image/jpeg;base64,", "");
+    } else {
+        return Err(String::from("No valid base64 tag"));
+    }
+    let bytes = base64_decode(&base64_bytes);
 
     let output_img: DynamicImage =
-        match image::load_from_memory_with_format(bytes.as_bytes(), ImageFormat::Png) {
+        match image::load_from_memory_with_format(bytes.as_bytes(), image_format) {
             Ok(img) => img,
-            Err(_e) => return Err(()),
+            Err(_e) => return Err(String::from("invalid image")),
         };
 
     Ok(output_img)

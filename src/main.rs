@@ -1,29 +1,24 @@
 use gloo_console::log;
 use image::{DynamicImage, GenericImageView, RgbImage};
 use reqwasm::http::Request;
-use wasm_bindgen::{closure::Closure, JsCast};
+use wasm_bindgen::JsCast;
 use yew::prelude::*;
 
 mod img_utils;
 use img_utils::{base64_to_img, get_wanted_color, img_to_base64};
 
 use js_sys::Function;
-use web_sys::{console::log, window, Blob, Document, FileReader, HtmlInputElement};
+use web_sys::{window, Document, FileReader, HtmlInputElement};
 // use web_sys::{Blob, EventListener, File, FileList, FileReader, HtmlInputElement};
 
 #[function_component]
 fn App() -> Html {
     let mosaic_output = use_state(|| String::from(""));
 
-    // let input_img = use_state(|| None);
-    // let input_img_clone = input_img.clone();
-
     let dataset_name = use_state(|| None);
     let dataset_name_clone = dataset_name.clone();
 
     let tile_size: u32 = 16;
-
-    // let data_set_name = "emojis";
 
     let handle_file_input = Callback::from(move |event: Event| {
         let value = event
@@ -53,15 +48,6 @@ fn App() -> Html {
         reader.set_onload(Some(&function));
     });
 
-    // let handle_input_img = Callback::from(move |event: Event| {
-    //     let value = event
-    //         .target()
-    //         .unwrap()
-    //         .unchecked_into::<HtmlInputElement>()
-    //         .value();
-    //     input_img.set(Some(value));
-    // });
-
     let handle_dataset_select = Callback::from(move |event: InputEvent| {
         let value = event
             .target()
@@ -69,20 +55,31 @@ fn App() -> Html {
             .unchecked_into::<HtmlInputElement>()
             .value();
         dataset_name.set(Some(value));
-        // input_img.set(Some(value));
     });
 
     let create_mosaic = {
         let mosaic_output = mosaic_output.clone();
         let dataset_name = dataset_name_clone.clone();
-        // let input_img = input_img_clone.clone();
 
         Callback::from(move |_| {
             let mosaic_output = mosaic_output.clone();
             let data_set_name = dataset_name.clone();
-            // let input_img = input_img.clone();
 
             wasm_bindgen_futures::spawn_local(async move {
+                let window = window().unwrap();
+                let document = window.document().unwrap();
+
+                let input_img = Document::query_selector(&document, ".base64_decoder")
+                    .unwrap()
+                    .unwrap()
+                    .inner_html();
+
+                let output_img_div = Document::query_selector(&document, ".img")
+                    .unwrap()
+                    .unwrap();
+                output_img_div.set_inner_html("loading ...");
+                output_img_div.set_class_name("img loading");
+
                 // get data set of images (tiles in the mosaic)
                 let data_set_url = &format!("imgs/{}/base64.txt", data_set_name.as_ref().unwrap());
                 let data_set = Request::get(data_set_url)
@@ -104,14 +101,6 @@ fn App() -> Html {
                     .await
                     .unwrap();
 
-                let window = window().unwrap();
-                let document = window.document().unwrap();
-
-                let input_img_2 = Document::query_selector(&document, ".base64_decoder")
-                    .unwrap()
-                    .unwrap()
-                    .inner_html();
-
                 // Split data_set images into vector
                 let base64_imgs: Vec<&str> = data_set.split("\n").collect();
 
@@ -127,18 +116,11 @@ fn App() -> Html {
                     avg_colors_vec.push(rgb_arr);
                 }
 
-                // let input_img_base64 = input_img
-                //     .as_ref()
-                //     .unwrap()
-                //     .replace("\n ", "")
-                //     .replace(" ", "");
-                let input_img_base64 = input_img_2.replace("\n ", "").replace(" ", "");
-
                 // clean input image base64
-                let input_img: DynamicImage = match base64_to_img(&input_img_base64) {
+                let input_img: DynamicImage = match base64_to_img(&input_img) {
                     Ok(img) => img,
-                    Err(_e) => {
-                        log!("there was an error decoding your base64");
+                    Err(err) => {
+                        log!(format!("there was an error decoding your base64: {}", err));
                         RgbImage::new(64, 64).into()
                     }
                 };
@@ -173,23 +155,36 @@ fn App() -> Html {
 
                 // set the base64 that will be displayed
                 mosaic_output.set(new_image_base64);
+
+                output_img_div.set_inner_html("");
+                output_img_div.set_class_name("img");
+
+                Document::query_selector(&document, ".download")
+                    .unwrap()
+                    .unwrap()
+                    .set_class_name("download");
             });
         })
     };
 
     html! {
-        <div>
-            <button onclick={create_mosaic}>{ "create mosaic" }</button>
-            // <img src={format!("{}", mosaic_output.as_str())}/>
-            <div class={"img"} style={format!("background-image: url({})", mosaic_output.as_str())}/>
-            // <input type="text" onchange={handle_input_img} placeholder="input img in base64"/>
-            <select oninput={handle_dataset_select}>
-                <option value="emojis">{"emojis"}</option>
-                <option value="cats">{"cats"}</option>
-            </select>
-            <div class="base64_decoder" style="display: none;"></div>
-            <input type="file" onchange={handle_file_input}/>
-        </div>
+        <>
+            <div class="content">
+                <div class={"img"} style={format!("background-image: url({})", mosaic_output.as_str())}/>
+            </div>
+
+            <div class="footer">
+                <div class="base64_decoder" style="display: none;"></div>
+                <input type="file" id="input" onchange={handle_file_input} accept="image/png, image/jpeg"/>
+                <select oninput={handle_dataset_select}>
+                    <option value="" selected=true>{"select"}</option>
+                    <option value="emojis">{"emojis"}</option>
+                    <option value="cats">{"cats"}</option>
+                </select>
+                <button onclick={create_mosaic}>{ "create mosaic" }</button>
+                <a class="download hidden" href={format!("{}", mosaic_output.as_str())} download={"download.png"}>{"download image"}</a>
+            </div>
+        </>
     }
 }
 
