@@ -1,6 +1,132 @@
+:root {
+  --main-bg-color: #AB87FF;
+  --main-btn-color: #93E1D8;
+  --main-text-color: #22223B;
+  --compliment-color: #7FAE94;
+
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: var(--main-bg-color);
+}
+
+.content {
+  background: var(--compliment-color);
+  border: 3px var(--main-text-color) solid;
+  border-radius: 15px;
+  box-shadow: -2px 2px var(--main-text-color);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+
+.footer {
+  background: var(--compliment-color);
+  border: 3px var(--main-text-color) solid;
+  border-radius: 15px;
+  box-shadow: -2px 2px var(--main-text-color);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.footer > * {
+  margin-bottom: 20px;
+}
+
 .img {
-  width: 512px;
-  height: 512px;
+  width: 80vw;
+  aspect-ratio: 1;
   background-size: cover;
-  background-color: red;
+  background-color: #fff;
+  border: 3px var(--main-text-color) solid;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+}
+
+.loading {
+  background: #B5B5B5 !important;
+}
+
+/* load animation */
+.loading_anim {
+    border: 16px solid #f3f3f3; /* Light grey */
+    border-top: 16px solid #3498db; /* Blue */
+    border-radius: 50%;
+    width: 120px;
+    height: 120px;
+    animation: spin 2s linear infinite;
+    z-index: 101;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.hidden {
+  display: none;
+}
+
+.create {
+  outline: none;
+  border: 3px var(--main-text-color) solid;
+  border-radius: 15px;
+  background: #19D9FF;
+  padding: 15px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 30px;
+  box-shadow: -2px 2px var(--main-text-color);
+  transition: background .25s, box-shadow .25s;
+}
+
+.create:hover {
+  box-shadow: -4px 4px var(--main-text-color);
+  background: #25A2BB;
+  cursor: pointer;
+}
+
+.dataset_select {
+  font-family: 'Poppins', sans-serif;
+  font-size: 20px;
+  outline: none;
+  color: var(--main-text-color);
+  background: #B0B0B0;
+  padding: 15px;
+  border: 3px var(--main-text-color) solid;
+  border-radius: 15px;
+  box-shadow: -2px 2px var(--main-text-color);
+  transition: background .25s, box-shadow .25s;
+}
+
+.input_file {
+  font-family: 'Poppins', sans-serif;
+}
+
+.download {
+  font-family: 'Poppins', sans-serif;
+  font-size: 20px;
+  text-decoration: none;
+  color: var(--main-text-color);
+  background: #B0B0B0;
+  padding: 15px;
+  border: 3px var(--main-text-color) solid;
+  border-radius: 15px;
+  box-shadow: -2px 2px var(--main-text-color);
+  margin-top: 15px;
+  transition: background .25s, box-shadow .25s;
+}
+
+.download:hover {
+  background: #939393;
+  box-shadow: -4px 4px var(--main-text-color);
 }

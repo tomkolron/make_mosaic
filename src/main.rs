@@ -77,8 +77,13 @@ fn App() -> Html {
                 let output_img_div = Document::query_selector(&document, ".img")
                     .unwrap()
                     .unwrap();
-                output_img_div.set_inner_html("loading ...");
+                // output_img_div.set_inner_html("loading ...");
                 output_img_div.set_class_name("img loading");
+
+                let loading_anim = Document::query_selector(&document, ".loading_anim")
+                    .unwrap()
+                    .unwrap();
+                loading_anim.set_class_name("loading_anim");
 
                 // get data set of images (tiles in the mosaic)
                 let data_set_url = &format!("imgs/{}/base64.txt", data_set_name.as_ref().unwrap());
@@ -156,13 +161,15 @@ fn App() -> Html {
                 // set the base64 that will be displayed
                 mosaic_output.set(new_image_base64);
 
-                output_img_div.set_inner_html("");
+                // output_img_div.set_inner_html("");
                 output_img_div.set_class_name("img");
 
                 Document::query_selector(&document, ".download")
                     .unwrap()
                     .unwrap()
                     .set_class_name("download");
+
+                loading_anim.set_class_name("loading_anim hidden");
             });
         })
     };
@@ -170,19 +177,21 @@ fn App() -> Html {
     html! {
         <>
             <div class="content">
-                <div class={"img"} style={format!("background-image: url({})", mosaic_output.as_str())}/>
+                <div class={"img"} style={format!("background-image: url({})", mosaic_output.as_str())}>
+                    <div class="loading_anim hidden"></div>
+                </div>
+                <a class="download hidden" href={format!("{}", mosaic_output.as_str())} download={"download.png"}>{"download image"}</a>
             </div>
 
             <div class="footer">
                 <div class="base64_decoder" style="display: none;"></div>
-                <input type="file" id="input" onchange={handle_file_input} accept="image/png, image/jpeg"/>
-                <select oninput={handle_dataset_select}>
+                <input class="input_file" type="file" onchange={handle_file_input} accept="image/png, image/jpeg"/>
+                <select class="dataset_select" oninput={handle_dataset_select}>
                     <option value="" selected=true>{"select"}</option>
                     <option value="emojis">{"emojis"}</option>
                     <option value="cats">{"cats"}</option>
                 </select>
-                <button onclick={create_mosaic}>{ "create mosaic" }</button>
-                <a class="download hidden" href={format!("{}", mosaic_output.as_str())} download={"download.png"}>{"download image"}</a>
+                <button class="create" onclick={create_mosaic}>{ "create mosaic" }</button>
             </div>
         </>
     }
