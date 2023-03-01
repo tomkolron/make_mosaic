@@ -6,11 +6,11 @@ use image::{
 };
 use num::integer::Roots;
 use std::io::Cursor;
-use web_sys::console::log;
 
 // Takes and image and a 2 u32 vector and returns a base64 string of the resized image
 pub fn resize_img(mut img: DynamicImage, output_size: (u32, u32)) -> DynamicImage {
     let mut resize_size: (u32, u32) = output_size;
+    let mut crop_size = (0, 0);
 
     if img.dimensions().0 > img.dimensions().1 {
         resize_size.0 = img.dimensions().0 - (img.dimensions().1 - output_size.0);
@@ -18,9 +18,15 @@ pub fn resize_img(mut img: DynamicImage, output_size: (u32, u32)) -> DynamicImag
         resize_size.1 = img.dimensions().1 - (img.dimensions().0 - output_size.1);
     }
 
+    if img.dimensions().0 > img.dimensions().1 {
+        crop_size = (output_size.0 / 4, 0);
+    } else if img.dimensions().1 > img.dimensions().0 {
+        crop_size = (0, output_size.1 / 4);
+    }
+
     img = img
         .resize(resize_size.0, resize_size.1, FilterType::Nearest)
-        .crop(0, 0, output_size.0, output_size.1);
+        .crop_imm(crop_size.0, crop_size.1, output_size.0, output_size.1);
     img
 }
 

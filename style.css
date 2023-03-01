@@ -3,6 +3,9 @@
   --main-btn-color: #93E1D8;
   --main-text-color: #22223B;
   --compliment-color: #7FAE94;
+  --large-text-size: 20px;
+  --medium-text-size: 15px;
+  --small-text-size: 6px;
 
 }
 
@@ -39,7 +42,7 @@ body {
 }
 
 .footer > * {
-  margin-bottom: 20px;
+  margin-bottom: 10px;
 }
 
 .img {
@@ -48,6 +51,7 @@ body {
   background-size: cover;
   background-color: #fff;
   border: 3px var(--main-text-color) solid;
+  box-shadow: -2px 2px var(--main-text-color);
   border-radius: 15px;
   display: grid;
   place-items: center;
@@ -84,9 +88,10 @@ body {
   background: #19D9FF;
   padding: 15px;
   font-family: 'Poppins', sans-serif;
-  font-size: 30px;
+  font-size: var(--large-text-size);
   box-shadow: -2px 2px var(--main-text-color);
   transition: background .25s, box-shadow .25s;
+  margin-top: 15px;
 }
 
 .create:hover {
@@ -95,38 +100,45 @@ body {
   cursor: pointer;
 }
 
-.dataset_select {
-  font-family: 'Poppins', sans-serif;
-  font-size: 20px;
-  outline: none;
-  color: var(--main-text-color);
-  background: #B0B0B0;
-  padding: 15px;
-  border: 3px var(--main-text-color) solid;
-  border-radius: 15px;
-  box-shadow: -2px 2px var(--main-text-color);
-  transition: background .25s, box-shadow .25s;
-}
-
 .input_file {
   font-family: 'Poppins', sans-serif;
 }
 
-.download {
+.file_upload, .download, .dataset_select, .resize_select {
   font-family: 'Poppins', sans-serif;
-  font-size: 20px;
+  font-size: var(--medium-text-size);
   text-decoration: none;
   color: var(--main-text-color);
   background: #B0B0B0;
-  padding: 15px;
+  padding: 10px;
   border: 3px var(--main-text-color) solid;
   border-radius: 15px;
   box-shadow: -2px 2px var(--main-text-color);
   margin-top: 15px;
   transition: background .25s, box-shadow .25s;
+  outline: none;
 }
 
-.download:hover {
+.file_upload:hover, .download:hover, .dataset_select:hover, .resize_select:hover {
   background: #939393;
   box-shadow: -4px 4px var(--main-text-color);
+}
+
+.file_upload {
+  /* max-width: 30px; */
+  overflow: hidden;
+  margin-bottom: 15px !important;
+}
+
+.resize_select {
+  margin-bottom: 15px !important;
+}
+
+p {
+  font-family: 'Poppins', sans-serif;
+  margin-bottom: 5px !important;
+  margin-top: 0px;
+  font-size: var(--large-text-size);
+  color: var(--main-text-color);
+  text-align: center;
 }

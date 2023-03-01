@@ -5,10 +5,10 @@ use wasm_bindgen::JsCast;
 use yew::prelude::*;
 
 mod img_utils;
-use img_utils::{base64_to_img, get_wanted_color, img_to_base64};
+use img_utils::{base64_to_img, get_wanted_color, img_to_base64, resize_img};
 
 use js_sys::Function;
-use web_sys::{window, Document, FileReader, HtmlInputElement};
+use web_sys::{window, Document, FileReader, HtmlElement, HtmlInputElement};
 // use web_sys::{Blob, EventListener, File, FileList, FileReader, HtmlInputElement};
 
 #[function_component]
@@ -17,6 +17,9 @@ fn App() -> Html {
 
     let dataset_name = use_state(|| None);
     let dataset_name_clone = dataset_name.clone();
+
+    let resize_size = use_state(|| None);
+    let resize_size_clone = resize_size.clone();
 
     let tile_size: u32 = 16;
 
@@ -28,6 +31,23 @@ fn App() -> Html {
             .files()
             .unwrap()
             .get(0)
+            .unwrap();
+
+        let window = window().unwrap();
+        let document = window.document().unwrap();
+
+        let input_file = Document::query_selector(&document, ".file_upload")
+            .unwrap()
+            .unwrap();
+
+        input_file.set_inner_html(&value.name());
+
+        let download_button = Document::query_selector(&document, ".download")
+            .unwrap()
+            .unwrap();
+
+        download_button
+            .set_attribute("download", &format!("mosaic_{}", &value.name()))
             .unwrap();
 
         let reader = FileReader::new().unwrap();
@@ -51,36 +71,48 @@ fn App() -> Html {
         dataset_name.set(Some(value));
     });
 
+    let handle_resize_select = Callback::from(move |event: InputEvent| {
+        let value = event
+            .target()
+            .unwrap()
+            .unchecked_into::<HtmlInputElement>()
+            .value();
+        resize_size.set(Some(value));
+    });
+
     let create_mosaic = {
         let mosaic_output = mosaic_output.clone();
         let dataset_name = dataset_name_clone.clone();
+        let resize_size = resize_size_clone.clone();
 
         Callback::from(move |_| {
             let mosaic_output = mosaic_output.clone();
-            let data_set_name = dataset_name.clone();
+            let dataset_name = dataset_name.clone();
+            let resize_size = resize_size.clone();
 
             wasm_bindgen_futures::spawn_local(async move {
                 let window = window().unwrap();
                 let document = window.document().unwrap();
+
+                let output_img_div = Document::query_selector(&document, ".img")
+                    .unwrap()
+                    .unwrap();
+
+                output_img_div.set_class_name("img loading");
+
+                let loading_anim = Document::query_selector(&document, ".loading_anim")
+                    .unwrap()
+                    .unwrap();
+
+                loading_anim.set_class_name("loading_anim");
 
                 let input_img = Document::query_selector(&document, ".base64_decoder")
                     .unwrap()
                     .unwrap()
                     .inner_html();
 
-                let output_img_div = Document::query_selector(&document, ".img")
-                    .unwrap()
-                    .unwrap();
-                // output_img_div.set_inner_html("loading ...");
-                output_img_div.set_class_name("img loading");
-
-                let loading_anim = Document::query_selector(&document, ".loading_anim")
-                    .unwrap()
-                    .unwrap();
-                loading_anim.set_class_name("loading_anim");
-
                 // get data set of images (tiles in the mosaic)
-                let data_set_url = &format!("imgs/{}/base64.txt", data_set_name.as_ref().unwrap());
+                let data_set_url = &format!("imgs/{}/base64.txt", dataset_name.as_ref().unwrap());
                 let data_set = Request::get(data_set_url)
                     .send()
                     .await
@@ -91,7 +123,7 @@ fn App() -> Html {
 
                 // get list of avrage color of each image
                 let avg_color_url =
-                    &format!("imgs/{}/avg_colors.txt", data_set_name.as_ref().unwrap());
+                    &format!("imgs/{}/avg_colors.txt", dataset_name.as_ref().unwrap());
                 let avg_colors = Request::get(avg_color_url)
                     .send()
                     .await
@@ -124,19 +156,21 @@ fn App() -> Html {
                     }
                 };
 
+                // resize image
+                let resize_size_int: u32 = resize_size.as_ref().unwrap().parse().unwrap();
+                let input_img_resized = resize_img(input_img, (resize_size_int, resize_size_int));
+
                 // create empty image for mosaic
-                let mut new_image = RgbImage::new(
-                    input_img.dimensions().0 * tile_size,
-                    input_img.dimensions().1 * tile_size,
-                );
+                let mut new_image =
+                    RgbImage::new(resize_size_int * tile_size, resize_size_int * tile_size);
 
                 // actual mosaic loop
-                for y in 0..input_img.dimensions().0 {
-                    for x in 0..input_img.dimensions().1 {
+                for y in 0..input_img_resized.dimensions().0 {
+                    for x in 0..input_img_resized.dimensions().1 {
                         let tile_x = (x * tile_size) as i64;
                         let tile_y = (y * tile_size) as i64;
 
-                        let pixel = input_img.get_pixel(x, y);
+                        let pixel = input_img_resized.get_pixel(x, y);
 
                         let wanted_color = get_wanted_color(pixel, &avg_colors_vec);
 
@@ -171,6 +205,7 @@ fn App() -> Html {
     html! {
         <>
             <div class="content">
+                <p>{"Output image"}</p>
                 <div class={"img"} style={format!("background-image: url({})", mosaic_output.as_str())}>
                     <div class="loading_anim hidden"></div>
                 </div>
@@ -178,14 +213,30 @@ fn App() -> Html {
             </div>
 
             <div class="footer">
+                // invisble part of footer
                 <div class="base64_decoder" style="display: none;"></div>
-                <input class="input_file" type="file" onchange={handle_file_input} accept="image/png, image/jpeg"/>
-                <select class="dataset_select" oninput={handle_dataset_select}>
-                    <option value="" selected=true>{"select"}</option>
-                    <option value="emojis">{"emojis"}</option>
-                    <option value="cats">{"cats"}</option>
+                <div style="width: 0; height: 0; overflow: hidden;">
+                    <input class="input_file" id="input_file" type="file" onchange={handle_file_input} accept="image/png, image/jpeg"/>
+                </div>
+
+                // content part of footer
+                <p>{"Input image"}</p>
+                <label class="file_upload" for="input_file">{ "Upload file" }</label>
+
+                <p>{"Resize scale"}</p>
+                <select class="resize_select" oninput={handle_resize_select}>
+                    <option value="128" selected=true>{"128x128 pixels"}</option>
+                    <option value="64">{"64x64 pixels"}</option>
                 </select>
-                <button class="create" onclick={create_mosaic}>{ "create mosaic" }</button>
+
+                <p>{"Tile images"}</p>
+                <select class="dataset_select" oninput={handle_dataset_select}>
+                    <option value="" selected=true>{"Select"}</option>
+                    <option value="emojis">{"Emojis"}</option>
+                    <option value="cats">{"Cats"}</option>
+                </select>
+
+                <button class="create" onclick={create_mosaic}>{ "Create mosaic" }</button>
             </div>
         </>
     }
