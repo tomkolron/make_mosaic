@@ -34,16 +34,10 @@ fn App() -> Html {
 
         reader.read_as_data_url(&value).unwrap();
 
-        // let function =
-        //     Function::new_with_args("reader", "console.log(reader.currentTarget.result);");
         let function = Function::new_with_args(
             "reader",
             "document.querySelector('.base64_decoder').innerHTML = reader.currentTarget.result;",
         );
-        // let function = Function::new_with_args(
-        //     "reader",
-        //     "document.querySelector('input[type=text]').value = reader.currentTarget.result;",
-        // );
 
         reader.set_onload(Some(&function));
     });
