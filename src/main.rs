@@ -8,8 +8,7 @@ mod img_utils;
 use img_utils::{base64_to_img, get_wanted_color, img_to_base64, resize_img};
 
 use js_sys::Function;
-use web_sys::{window, Document, FileReader, HtmlElement, HtmlInputElement};
-// use web_sys::{Blob, EventListener, File, FileList, FileReader, HtmlInputElement};
+use web_sys::{window, Document, FileReader, HtmlInputElement, Window};
 
 #[function_component]
 fn App() -> Html {
@@ -91,8 +90,13 @@ fn App() -> Html {
             let resize_size = resize_size.clone();
 
             wasm_bindgen_futures::spawn_local(async move {
-                let window = window().unwrap();
+                let window: Window = window().unwrap();
                 let document = window.document().unwrap();
+
+                Document::query_selector(&document, ".error")
+                    .unwrap()
+                    .unwrap()
+                    .set_inner_html("");
 
                 let output_img_div = Document::query_selector(&document, ".img")
                     .unwrap()
@@ -112,8 +116,11 @@ fn App() -> Html {
                     .inner_html();
 
                 // get data set of images (tiles in the mosaic)
-                let data_set_url = &format!("imgs/{}/base64.txt", dataset_name.as_ref().unwrap());
-                let data_set = Request::get(data_set_url)
+                let dataset_url = &format!(
+                    "imgs/{}/base64.txt",
+                    dataset_name.as_ref().unwrap_or(&String::from("emojis"))
+                );
+                let dataset = Request::get(dataset_url)
                     .send()
                     .await
                     .unwrap()
@@ -122,8 +129,10 @@ fn App() -> Html {
                     .unwrap();
 
                 // get list of avrage color of each image
-                let avg_color_url =
-                    &format!("imgs/{}/avg_colors.txt", dataset_name.as_ref().unwrap());
+                let avg_color_url = &format!(
+                    "imgs/{}/avg_colors.txt",
+                    dataset_name.as_ref().unwrap_or(&String::from("emojis"))
+                );
                 let avg_colors = Request::get(avg_color_url)
                     .send()
                     .await
@@ -133,7 +142,7 @@ fn App() -> Html {
                     .unwrap();
 
                 // Split data_set images into vector
-                let base64_imgs: Vec<&str> = data_set.split("\n").collect();
+                let base64_imgs: Vec<&str> = dataset.split("\n").collect();
 
                 // Split avrage color into vector
                 let mut avg_colors_vec: Vec<[u32; 3]> = Vec::new();
@@ -152,12 +161,16 @@ fn App() -> Html {
                     Ok(img) => img,
                     Err(err) => {
                         log!(format!("there was an error decoding your base64: {}", err));
-                        RgbImage::new(64, 64).into()
+                        return add_error(window, document);
                     }
                 };
 
                 // resize image
-                let resize_size_int: u32 = resize_size.as_ref().unwrap().parse().unwrap();
+                let resize_size_int: u32 = resize_size
+                    .as_ref()
+                    .unwrap_or(&String::from("128"))
+                    .parse()
+                    .unwrap();
                 let input_img_resized = resize_img(input_img, (resize_size_int, resize_size_int));
 
                 // create empty image for mosaic
@@ -186,8 +199,13 @@ fn App() -> Html {
                 // convert the dynamic image into base64
                 let new_image_base64 = img_to_base64(new_image_dynamic);
 
-                // set the base64 that will be displayed
-                mosaic_output.set(new_image_base64);
+                // set image div background to the mosaic's base64
+                output_img_div
+                    .set_attribute(
+                        "style",
+                        &format!("background-image: url({})", new_image_base64),
+                    )
+                    .unwrap();
 
                 // output_img_div.set_inner_html("");
                 output_img_div.set_class_name("img");
@@ -209,6 +227,7 @@ fn App() -> Html {
                 <div class={"img"} style={format!("background-image: url({})", mosaic_output.as_str())}>
                     <div class="loading_anim hidden"></div>
                 </div>
+                <p class="error"></p>
                 <a class="download hidden" href={format!("{}", mosaic_output.as_str())} download={"download.png"}>{"download image"}</a>
             </div>
 
@@ -231,8 +250,7 @@ fn App() -> Html {
 
                 <p>{"Tile images"}</p>
                 <select class="dataset_select" oninput={handle_dataset_select}>
-                    <option value="" selected=true>{"Select"}</option>
-                    <option value="emojis">{"Emojis"}</option>
+                    <option value="emojis" selected={true}>{"Emojis"}</option>
                     <option value="cats">{"Cats"}</option>
                 </select>
 
@@ -240,6 +258,36 @@ fn App() -> Html {
             </div>
         </>
     }
+}
+
+fn add_error(window: Window, document: Document) -> () {
+    let inner_html = Document::query_selector(&document, ".content")
+        .unwrap()
+        .unwrap()
+        .inner_html();
+
+    Document::query_selector(&document, ".error")
+        .unwrap()
+        .unwrap()
+        .set_inner_html("Unkown error try a diffrent image or try again later");
+
+    Document::query_selector(&document, ".loading_anim")
+        .unwrap()
+        .unwrap()
+        .set_class_name("loading_anim hidden");
+
+    Document::query_selector(&document, ".download")
+        .unwrap()
+        .unwrap()
+        .set_class_name("download hidden");
+
+    let img = Document::query_selector(&document, ".img")
+        .unwrap()
+        .unwrap();
+
+    img.set_class_name("img");
+    img.set_attribute("style", "background-image: none;")
+        .unwrap();
 }
 
 fn main() {

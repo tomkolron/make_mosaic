@@ -1,7 +1,6 @@
 use base64_light::*;
-use gloo_console::log;
 use image::{
-    imageops::FilterType, DynamicImage, EncodableLayout, GenericImageView, ImageError, ImageFormat,
+    imageops::FilterType, DynamicImage, EncodableLayout, GenericImageView, ImageFormat,
     ImageOutputFormat, Rgba,
 };
 use num::integer::Roots;
@@ -39,17 +38,20 @@ pub fn img_to_base64(img: DynamicImage) -> String {
 }
 
 pub fn base64_to_img(base64_img: &str) -> Result<DynamicImage, String> {
-    let mut image_format: ImageFormat;
-    let mut base64_bytes = String::new();
-    if base64_img.contains("data:image/png;base64,") {
-        image_format = ImageFormat::Png;
-        base64_bytes = base64_img.replace("data:image/png;base64,", "");
-    } else if base64_img.contains("data:image/jpeg;base64,") {
-        image_format = ImageFormat::Jpeg;
-        base64_bytes = base64_img.replace("data:image/jpeg;base64,", "");
-    } else {
-        return Err(String::from("No valid base64 tag"));
-    }
+    let (image_format, base64_bytes) = match (
+        base64_img.contains("data:image/png;base64,"),
+        base64_img.contains("data:image/jpeg;base64,"),
+    ) {
+        (true, false) => (
+            ImageFormat::Png,
+            base64_img.replace("data:image/png;base64,", ""),
+        ),
+        (false, true) => (
+            ImageFormat::Jpeg,
+            base64_img.replace("data:image/jpeg;base64,", ""),
+        ),
+        _ => return Err(String::from("invalid image")),
+    };
     let bytes = base64_decode(&base64_bytes);
 
     let output_img: DynamicImage =

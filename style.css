@@ -5,7 +5,7 @@
   --compliment-color: #7FAE94;
   --large-text-size: 20px;
   --medium-text-size: 15px;
-  --small-text-size: 6px;
+  --small-text-size: 14px;
 
 }
 
@@ -141,4 +141,9 @@ p {
   font-size: var(--large-text-size);
   color: var(--main-text-color);
   text-align: center;
+}
+
+.error {
+  font-size: var(--small-text-size);
+  color: #8b1515;
 }
