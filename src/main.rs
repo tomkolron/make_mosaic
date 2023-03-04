@@ -1,12 +1,13 @@
 use gloo_console::log;
 use image::{DynamicImage, GenericImageView, RgbImage};
-use reqwasm::http::Request;
+use reqwasm::http::{Headers, Method, Request};
 use wasm_bindgen::JsCast;
 use yew::prelude::*;
 
 mod img_utils;
-use img_utils::{base64_to_img, get_wanted_color, img_to_base64, resize_img};
+use img_utils::{base64_to_img, img_to_base64, resize_img};
 
+use chrono::offset::Local;
 use js_sys::Function;
 use web_sys::{window, Document, FileReader, HtmlInputElement, Window};
 
@@ -80,12 +81,11 @@ fn App() -> Html {
     });
 
     let create_mosaic = {
-        let mosaic_output = mosaic_output.clone();
+        let start = Local::now();
         let dataset_name = dataset_name_clone.clone();
         let resize_size = resize_size_clone.clone();
 
         Callback::from(move |_| {
-            let mosaic_output = mosaic_output.clone();
             let dataset_name = dataset_name.clone();
             let resize_size = resize_size.clone();
 
@@ -115,47 +115,6 @@ fn App() -> Html {
                     .unwrap()
                     .inner_html();
 
-                // get data set of images (tiles in the mosaic)
-                let dataset_url = &format!(
-                    "imgs/{}/base64.txt",
-                    dataset_name.as_ref().unwrap_or(&String::from("emojis"))
-                );
-                let dataset = Request::get(dataset_url)
-                    .send()
-                    .await
-                    .unwrap()
-                    .text()
-                    .await
-                    .unwrap();
-
-                // get list of avrage color of each image
-                let avg_color_url = &format!(
-                    "imgs/{}/avg_colors.txt",
-                    dataset_name.as_ref().unwrap_or(&String::from("emojis"))
-                );
-                let avg_colors = Request::get(avg_color_url)
-                    .send()
-                    .await
-                    .unwrap()
-                    .text()
-                    .await
-                    .unwrap();
-
-                // Split data_set images into vector
-                let base64_imgs: Vec<&str> = dataset.split("\n").collect();
-
-                // Split avrage color into vector
-                let mut avg_colors_vec: Vec<[u32; 3]> = Vec::new();
-                for line in avg_colors.split("\n") {
-                    let rgb: Vec<&str> = line.split(",").collect();
-                    let rgb_arr: [u32; 3] = [
-                        rgb[0].parse().unwrap(),
-                        rgb[1].parse().unwrap(),
-                        rgb[2].parse().unwrap(),
-                    ];
-                    avg_colors_vec.push(rgb_arr);
-                }
-
                 // clean input image base64
                 let input_img: DynamicImage = match base64_to_img(&input_img) {
                     Ok(img) => img,
@@ -173,6 +132,39 @@ fn App() -> Html {
                     .unwrap();
                 let input_img_resized = resize_img(input_img, (resize_size_int, resize_size_int));
 
+                let mut pixels: Vec<String> = Vec::new();
+                for y in 0..input_img_resized.dimensions().0 {
+                    for x in 0..input_img_resized.dimensions().1 {
+                        let pixel = input_img_resized.get_pixel(x, y);
+                        if !pixels.contains(&format!("{},{},{}", pixel[0], pixel[1], pixel[2])) {
+                            pixels.push(format!("{},{},{}", pixel[0], pixel[1], pixel[2]));
+                        }
+                    }
+                }
+
+                let headers = Headers::new();
+                headers.append("Content-Type", "application/x-www-form-urlencoded");
+
+                let backend_url = &format!("http://localhost:8000/",);
+                let dataset = Request::new(backend_url)
+                    .method(Method::POST)
+                    .headers(headers)
+                    .body(format!(
+                        "dataset={}&colors={}",
+                        urlencoding::encode(
+                            dataset_name.as_ref().unwrap_or(&String::from("emojis"))
+                        ),
+                        urlencoding::encode(pixels.join("-").as_str())
+                    ))
+                    .send()
+                    .await
+                    .unwrap()
+                    .text()
+                    .await
+                    .unwrap();
+
+                let base64_imgs: Vec<&str> = dataset.split("\n").collect();
+
                 // create empty image for mosaic
                 let mut new_image =
                     RgbImage::new(resize_size_int * tile_size, resize_size_int * tile_size);
@@ -184,10 +176,14 @@ fn App() -> Html {
                         let tile_y = (y * tile_size) as i64;
 
                         let pixel = input_img_resized.get_pixel(x, y);
+                        let pixel_str = format!("{},{},{}", pixel[0], pixel[1], pixel[2]);
+                        let img_index = pixels
+                            .clone()
+                            .iter()
+                            .position(|r| r == pixel_str.as_str())
+                            .unwrap();
 
-                        let wanted_color = get_wanted_color(pixel, &avg_colors_vec);
-
-                        let tile_img_base64 = String::from(base64_imgs[wanted_color]);
+                        let tile_img_base64 = String::from(base64_imgs[img_index]);
                         let tile_img = base64_to_img(&tile_img_base64).unwrap().to_rgb8();
 
                         image::imageops::overlay(&mut new_image, &tile_img, tile_x, tile_y);
@@ -207,7 +203,6 @@ fn App() -> Html {
                     )
                     .unwrap();
 
-                // output_img_div.set_inner_html("");
                 output_img_div.set_class_name("img");
 
                 Document::query_selector(&document, ".download")
@@ -216,12 +211,18 @@ fn App() -> Html {
                     .set_class_name("download");
 
                 loading_anim.set_class_name("loading_anim hidden");
+                let time = format!("{}", (Local::now() - start).num_milliseconds());
+                Document::query_selector(&document, "div")
+                    .unwrap()
+                    .unwrap()
+                    .set_inner_html(&time);
             });
         })
     };
 
     html! {
         <>
+            <div></div>
             <div class="content">
                 <p>{"Output image"}</p>
                 <div class={"img"} style={format!("background-image: url({})", mosaic_output.as_str())}>

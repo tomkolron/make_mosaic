@@ -1,9 +1,9 @@
 use base64_light::*;
+use gloo_console::log;
 use image::{
     imageops::FilterType, DynamicImage, EncodableLayout, GenericImageView, ImageFormat,
-    ImageOutputFormat, Rgba,
+    ImageOutputFormat,
 };
-use num::integer::Roots;
 use std::io::Cursor;
 
 // Takes and image and a 2 u32 vector and returns a base64 string of the resized image
@@ -52,6 +52,7 @@ pub fn base64_to_img(base64_img: &str) -> Result<DynamicImage, String> {
         ),
         _ => return Err(String::from("invalid image")),
     };
+
     let bytes = base64_decode(&base64_bytes);
 
     let output_img: DynamicImage =
@@ -61,23 +62,4 @@ pub fn base64_to_img(base64_img: &str) -> Result<DynamicImage, String> {
         };
 
     Ok(output_img)
-}
-
-// Takes a Rgba color and a vector of colors and returns the closest color to the to the single Rgba value
-pub fn get_wanted_color(wanted_color: Rgba<u8>, colors: &Vec<[u32; 3]>) -> usize {
-    let mut min_distance = 0;
-    let mut min_index: usize = 0;
-
-    for (i, color) in colors.iter().enumerate() {
-        let distance = ((wanted_color[0] as i32 - color[0] as i32).pow(2)
-            + (wanted_color[1] as i32 - color[1] as i32).pow(2)
-            + (wanted_color[2] as i32 - color[2] as i32).pow(2))
-        .sqrt();
-
-        if distance < min_distance || i == 0 {
-            min_distance = distance;
-            min_index = i;
-        }
-    }
-    min_index
 }
