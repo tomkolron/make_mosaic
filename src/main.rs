@@ -81,7 +81,6 @@ fn App() -> Html {
     });
 
     let create_mosaic = {
-        let start = Local::now();
         let dataset_name = dataset_name_clone.clone();
         let resize_size = resize_size_clone.clone();
 
@@ -90,6 +89,7 @@ fn App() -> Html {
             let resize_size = resize_size.clone();
 
             wasm_bindgen_futures::spawn_local(async move {
+                let start = Local::now();
                 let window: Window = window().unwrap();
                 let document = window.document().unwrap();
 
@@ -133,12 +133,15 @@ fn App() -> Html {
                 let input_img_resized = resize_img(input_img, (resize_size_int, resize_size_int));
 
                 let mut pixels: Vec<String> = Vec::new();
+                let mut pixels_unique: Vec<String> = Vec::new();
                 for y in 0..input_img_resized.dimensions().0 {
                     for x in 0..input_img_resized.dimensions().1 {
                         let pixel = input_img_resized.get_pixel(x, y);
-                        if !pixels.contains(&format!("{},{},{}", pixel[0], pixel[1], pixel[2])) {
-                            pixels.push(format!("{},{},{}", pixel[0], pixel[1], pixel[2]));
+                        let pixel_str = format!("{},{},{}", pixel[0], pixel[1], pixel[2]);
+                        if !pixels.contains(&pixel_str) {
+                            pixels_unique.push(pixel_str.clone());
                         }
+                        pixels.push(pixel_str.clone());
                     }
                 }
 
@@ -154,7 +157,7 @@ fn App() -> Html {
                         urlencoding::encode(
                             dataset_name.as_ref().unwrap_or(&String::from("emojis"))
                         ),
-                        urlencoding::encode(pixels.join("-").as_str())
+                        urlencoding::encode(pixels_unique.join("-").as_str())
                     ))
                     .send()
                     .await
@@ -170,25 +173,27 @@ fn App() -> Html {
                     RgbImage::new(resize_size_int * tile_size, resize_size_int * tile_size);
 
                 // actual mosaic loop
+                let mut index = 0;
                 for y in 0..input_img_resized.dimensions().0 {
                     for x in 0..input_img_resized.dimensions().1 {
                         let tile_x = (x * tile_size) as i64;
                         let tile_y = (y * tile_size) as i64;
 
-                        let pixel = input_img_resized.get_pixel(x, y);
-                        let pixel_str = format!("{},{},{}", pixel[0], pixel[1], pixel[2]);
-                        let img_index = pixels
-                            .clone()
+                        let pixel = &pixels[index];
+                        let img_index = pixels_unique
                             .iter()
-                            .position(|r| r == pixel_str.as_str())
+                            .position(|r| r == pixel.as_str())
                             .unwrap();
 
+                        // log!(format!("{}", base64_imgs[img_index]));
                         let tile_img_base64 = String::from(base64_imgs[img_index]);
                         let tile_img = base64_to_img(&tile_img_base64).unwrap().to_rgb8();
 
                         image::imageops::overlay(&mut new_image, &tile_img, tile_x, tile_y);
+                        index += 1;
                     }
                 }
+
                 // convert mosiac into dynamic image
                 let new_image_dynamic: DynamicImage = new_image.try_into().unwrap();
 
@@ -205,13 +210,13 @@ fn App() -> Html {
 
                 output_img_div.set_class_name("img");
 
+                let time = format!("{}", (Local::now() - start).num_milliseconds());
                 Document::query_selector(&document, ".download")
                     .unwrap()
                     .unwrap()
                     .set_class_name("download");
 
                 loading_anim.set_class_name("loading_anim hidden");
-                let time = format!("{}", (Local::now() - start).num_milliseconds());
                 Document::query_selector(&document, "div")
                     .unwrap()
                     .unwrap()
