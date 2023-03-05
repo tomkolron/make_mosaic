@@ -117,11 +117,8 @@ fn App() -> Html {
 
                 // clean input image base64
                 let input_img: DynamicImage = match base64_to_img(&input_img) {
-                    Ok(img) => img,
-                    Err(err) => {
-                        log!(format!("there was an error decoding your base64: {}", err));
-                        return add_error(window, document);
-                    }
+                    Some(img) => img,
+                    None => return add_error(document),
                 };
 
                 // resize image
@@ -148,7 +145,7 @@ fn App() -> Html {
                 let headers = Headers::new();
                 headers.append("Content-Type", "application/x-www-form-urlencoded");
 
-                let backend_url = &format!("http://localhost:8000/",);
+                let backend_url = &format!("http://localhost:4000/",);
                 let dataset = Request::new(backend_url)
                     .method(Method::POST)
                     .headers(headers)
@@ -185,9 +182,11 @@ fn App() -> Html {
                             .position(|r| r == pixel.as_str())
                             .unwrap();
 
-                        // log!(format!("{}", base64_imgs[img_index]));
                         let tile_img_base64 = String::from(base64_imgs[img_index]);
-                        let tile_img = base64_to_img(&tile_img_base64).unwrap().to_rgb8();
+                        let tile_img = match base64_to_img(&tile_img_base64) {
+                            Some(img) => img.to_rgb8(),
+                            None => return add_error(document),
+                        };
 
                         image::imageops::overlay(&mut new_image, &tile_img, tile_x, tile_y);
                         index += 1;
@@ -208,13 +207,26 @@ fn App() -> Html {
                     )
                     .unwrap();
 
+                let download_button = Document::query_selector(&document, ".download")
+                    .unwrap()
+                    .unwrap();
+
+                download_button
+                    .set_attribute("href", &new_image_base64)
+                    .unwrap();
+
+                output_img_div
+                    .set_attribute(
+                        "style",
+                        &format!("background-image: url({})", new_image_base64),
+                    )
+                    .unwrap();
+
                 output_img_div.set_class_name("img");
 
                 let time = format!("{}", (Local::now() - start).num_milliseconds());
-                Document::query_selector(&document, ".download")
-                    .unwrap()
-                    .unwrap()
-                    .set_class_name("download");
+
+                download_button.set_class_name("download");
 
                 loading_anim.set_class_name("loading_anim hidden");
                 Document::query_selector(&document, "div")
@@ -234,7 +246,7 @@ fn App() -> Html {
                     <div class="loading_anim hidden"></div>
                 </div>
                 <p class="error"></p>
-                <a class="download hidden" href={format!("{}", mosaic_output.as_str())} download={"download.png"}>{"download image"}</a>
+                <a class="download hidden" download={"download.png"}>{"download image"}</a>
             </div>
 
             <div class="footer">
@@ -245,20 +257,27 @@ fn App() -> Html {
                 </div>
 
                 // content part of footer
-                <p>{"Input image"}</p>
-                <label class="file_upload" for="input_file">{ "Upload file" }</label>
+                <div class="widget">
+                    <p>{"Input image"}</p>
+                    <label class="file_upload" for="input_file">{ "Upload file" }</label>
+                </div>
 
-                <p>{"Resize scale"}</p>
-                <select class="resize_select" oninput={handle_resize_select}>
-                    <option value="128" selected=true>{"128x128 pixels"}</option>
-                    <option value="64">{"64x64 pixels"}</option>
-                </select>
+                <div class="widget">
+                    <p>{"Resize scale"}</p>
+                    <select class="resize_select" oninput={handle_resize_select}>
+                        // <option value="256">{"256x256 pixels"}</option>
+                        <option value="128" selected=true>{"128x128 pixels"}</option>
+                        <option value="64">{"64x64 pixels"}</option>
+                    </select>
+                </div>
 
-                <p>{"Tile images"}</p>
-                <select class="dataset_select" oninput={handle_dataset_select}>
-                    <option value="emojis" selected={true}>{"Emojis"}</option>
-                    <option value="cats">{"Cats"}</option>
-                </select>
+                <div class="widget">
+                    <p>{"Tile images"}</p>
+                    <select class="dataset_select" oninput={handle_dataset_select}>
+                        <option value="emojis" selected={true}>{"Emojis"}</option>
+                        <option value="cats">{"Cats"}</option>
+                    </select>
+                </div>
 
                 <button class="create" onclick={create_mosaic}>{ "Create mosaic" }</button>
             </div>
@@ -266,12 +285,7 @@ fn App() -> Html {
     }
 }
 
-fn add_error(window: Window, document: Document) -> () {
-    let inner_html = Document::query_selector(&document, ".content")
-        .unwrap()
-        .unwrap()
-        .inner_html();
-
+fn add_error(document: Document) -> () {
     Document::query_selector(&document, ".error")
         .unwrap()
         .unwrap()

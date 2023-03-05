@@ -1,8 +1,9 @@
 use base64_light::*;
+use chrono::Local;
 use gloo_console::log;
 use image::{
-    imageops::FilterType, DynamicImage, EncodableLayout, GenericImageView, ImageFormat,
-    ImageOutputFormat,
+    imageops::FilterType, DynamicImage, EncodableLayout, GenericImageView, ImageBuffer,
+    ImageFormat, ImageOutputFormat, Rgb,
 };
 use std::io::Cursor;
 
@@ -37,29 +38,14 @@ pub fn img_to_base64(img: DynamicImage) -> String {
     format!("data:image/png;base64,{}", res_base64)
 }
 
-pub fn base64_to_img(base64_img: &str) -> Result<DynamicImage, String> {
-    let (image_format, base64_bytes) = match (
-        base64_img.contains("data:image/png;base64,"),
-        base64_img.contains("data:image/jpeg;base64,"),
-    ) {
-        (true, false) => (
-            ImageFormat::Png,
-            base64_img.replace("data:image/png;base64,", ""),
-        ),
-        (false, true) => (
-            ImageFormat::Jpeg,
-            base64_img.replace("data:image/jpeg;base64,", ""),
-        ),
-        _ => return Err(String::from("invalid image")),
-    };
+pub fn base64_to_img(base64_img: &str) -> Option<DynamicImage> {
+    let base64_bytes = base64_img
+        .replace("data:image/png;base64,", "")
+        .replace("data:image/jpeg;base64,", "");
 
     let bytes = base64_decode(&base64_bytes);
 
-    let output_img: DynamicImage =
-        match image::load_from_memory_with_format(bytes.as_bytes(), image_format) {
-            Ok(img) => img,
-            Err(_e) => return Err(String::from("invalid image")),
-        };
+    let output_img = image::load_from_memory(bytes.as_bytes()).ok();
 
-    Ok(output_img)
+    output_img
 }
