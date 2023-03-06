@@ -1,21 +1,25 @@
 :root {
-  --main-bg-color: #AB87FF;
+  /* --main-bg-grad: linear-gradient(45deg, rgba(255,0,0,1) 0%, rgba(66,187,196,1) 100%); */
+  --main-bg-grad: linear-gradient(45deg, rgba(124,182,118,1) 0%, rgba(66,187,196,1) 100%);
   --main-btn-color: #93E1D8;
   --main-text-color: #22223B;
-  --compliment-color: #7FAE94;
+  --compliment-color: #A28ADA;
   --large-text-size: 20px;
   --medium-text-size: 15px;
   --small-text-size: 14px;
-
+}
+html {
+  height: 100vh;
+  background: var(--main-bg-grad);
 }
 
 body {
   margin: 0;
   padding: 20px;
-  background: var(--main-bg-color);
 }
 
 .content {
+  /* height: ; */
   background: var(--compliment-color);
   border: 3px var(--main-text-color) solid;
   border-radius: 15px;
@@ -29,6 +33,7 @@ body {
 }
 
 .footer {
+  /* height: fit-content; */
   margin-top: 20px;
   background: var(--compliment-color);
   border: 3px var(--main-text-color) solid;

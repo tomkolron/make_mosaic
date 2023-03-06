@@ -1,9 +1,7 @@
 use base64_light::*;
-use chrono::Local;
-use gloo_console::log;
+// use gloo_console::log;
 use image::{
-    imageops::FilterType, DynamicImage, EncodableLayout, GenericImageView, ImageBuffer,
-    ImageFormat, ImageOutputFormat, Rgb,
+    imageops::FilterType, DynamicImage, EncodableLayout, GenericImageView, ImageOutputFormat,
 };
 use std::io::Cursor;
 

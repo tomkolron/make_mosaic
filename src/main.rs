@@ -1,4 +1,4 @@
-use gloo_console::log;
+// use gloo_console::log;
 use image::{DynamicImage, GenericImageView, RgbImage};
 use reqwasm::http::{Headers, Method, Request};
 use wasm_bindgen::JsCast;
@@ -13,8 +13,6 @@ use web_sys::{window, Document, FileReader, HtmlInputElement, Window};
 
 #[function_component]
 fn App() -> Html {
-    let mosaic_output = use_state(|| String::from(""));
-
     let dataset_name = use_state(|| None);
     let dataset_name_clone = dataset_name.clone();
 
@@ -93,6 +91,12 @@ fn App() -> Html {
                 let window: Window = window().unwrap();
                 let document = window.document().unwrap();
 
+                let loading_anim = Document::query_selector(&document, ".loading_anim")
+                    .unwrap()
+                    .unwrap();
+
+                loading_anim.set_class_name("loading_anim");
+
                 Document::query_selector(&document, ".error")
                     .unwrap()
                     .unwrap()
@@ -103,12 +107,6 @@ fn App() -> Html {
                     .unwrap();
 
                 output_img_div.set_class_name("img loading");
-
-                let loading_anim = Document::query_selector(&document, ".loading_anim")
-                    .unwrap()
-                    .unwrap();
-
-                loading_anim.set_class_name("loading_anim");
 
                 let input_img = Document::query_selector(&document, ".base64_decoder")
                     .unwrap()
@@ -242,18 +240,18 @@ fn App() -> Html {
             <div></div>
             <div class="content">
                 <p>{"Output image"}</p>
-                <div class={"img"} style={format!("background-image: url({})", mosaic_output.as_str())}>
+                <div class={"img"} >
                     <div class="loading_anim hidden"></div>
                 </div>
                 <p class="error"></p>
-                <a class="download hidden" download={"download.png"}>{"download image"}</a>
+                <a class="download hidden" download={"download.png"}>{"Download image"}</a>
             </div>
 
             <div class="footer">
                 // invisble part of footer
                 <div class="base64_decoder" style="display: none;"></div>
                 <div style="width: 0; height: 0; overflow: hidden;">
-                    <input class="input_file" id="input_file" type="file" onchange={handle_file_input} accept="image/png, image/jpeg"/>
+                    <input class="input_file" id="input_file" type="file" accept="image/jpeg" onchange={handle_file_input}/>
                 </div>
 
                 // content part of footer
