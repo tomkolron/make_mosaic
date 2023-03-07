@@ -40,9 +40,10 @@ fn App() -> Html {
 
         let file_name = value.clone().name();
         let file_vec: Vec<&str> = file_name.split(".").collect();
+        log!(format!("{}", &file_vec[file_vec.len() - 1]));
 
         input_file.set_inner_html(&value.name());
-        if &file_vec[file_vec.len() - 1] != &"jpg" || &file_vec[file_vec.len() - 1] == &"png" {
+        if &file_vec[file_vec.len() - 1] != &"jpg" || &file_vec[file_vec.len() - 1] != &"png" {
             Document::query_selector(&document, ".base64_decoder")
                 .unwrap()
                 .unwrap()
