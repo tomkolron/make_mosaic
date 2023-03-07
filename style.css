@@ -149,6 +149,7 @@ p {
 .error {
   font-size: var(--small-text-size);
   color: #8b1515;
+  margin-top: 15px;
 }
 
 .widget {

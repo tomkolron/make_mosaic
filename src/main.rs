@@ -1,4 +1,4 @@
-// use gloo_console::log;
+use gloo_console::log;
 use image::{DynamicImage, GenericImageView, RgbImage};
 use reqwasm::http::{Headers, Method, Request};
 use wasm_bindgen::JsCast;
@@ -38,7 +38,23 @@ fn App() -> Html {
             .unwrap()
             .unwrap();
 
+        let file_name = value.clone().name();
+        let file_vec: Vec<&str> = file_name.split(".").collect();
+
         input_file.set_inner_html(&value.name());
+        if &file_vec[file_vec.len() - 1] != &"jpg" || &file_vec[file_vec.len() - 1] == &"png" {
+            Document::query_selector(&document, ".base64_decoder")
+                .unwrap()
+                .unwrap()
+                .set_inner_html("");
+
+            return specified_error(
+                &document,
+                String::from("File type not supported use \".png\" or \".jpg\""),
+            );
+        } else {
+            remove_errors(&document);
+        }
 
         let download_button = Document::query_selector(&document, ".download")
             .unwrap()
@@ -91,6 +107,8 @@ fn App() -> Html {
                 let window: Window = window().unwrap();
                 let document = window.document().unwrap();
 
+                // if Document::query_selector(&document, ".input_file")
+
                 let loading_anim = Document::query_selector(&document, ".loading_anim")
                     .unwrap()
                     .unwrap();
@@ -113,10 +131,14 @@ fn App() -> Html {
                     .unwrap()
                     .inner_html();
 
+                if input_img == "" {
+                    return specified_error(&document, String::from("First upload a valid image"));
+                }
+
                 // clean input image base64
                 let input_img: DynamicImage = match base64_to_img(&input_img) {
                     Some(img) => img,
-                    None => return add_error(document),
+                    None => return unkown_error(document),
                 };
 
                 // resize image
@@ -183,7 +205,7 @@ fn App() -> Html {
                         let tile_img_base64 = String::from(base64_imgs[img_index]);
                         let tile_img = match base64_to_img(&tile_img_base64) {
                             Some(img) => img.to_rgb8(),
-                            None => return add_error(document),
+                            None => return unkown_error(document),
                         };
 
                         image::imageops::overlay(&mut new_image, &tile_img, tile_x, tile_y);
@@ -251,13 +273,13 @@ fn App() -> Html {
                 // invisble part of footer
                 <div class="base64_decoder" style="display: none;"></div>
                 <div style="width: 0; height: 0; overflow: hidden;">
-                    <input class="input_file" id="input_file" type="file" accept="image/jpeg" onchange={handle_file_input}/>
+                    <input class="input_file" id="input_file" type="file" onchange={handle_file_input}/>
                 </div>
 
                 // content part of footer
                 <div class="widget">
                     <p>{"Input image"}</p>
-                    <label class="file_upload" for="input_file">{ "Upload file" }</label>
+                    <label class="file_upload" for="input_file" accept="image/jpeg" >{ "Upload file" }</label>
                 </div>
 
                 <div class="widget">
@@ -283,7 +305,7 @@ fn App() -> Html {
     }
 }
 
-fn add_error(document: Document) -> () {
+fn unkown_error(document: Document) -> () {
     Document::query_selector(&document, ".error")
         .unwrap()
         .unwrap()
@@ -306,6 +328,38 @@ fn add_error(document: Document) -> () {
     img.set_class_name("img");
     img.set_attribute("style", "background-image: none;")
         .unwrap();
+}
+
+fn specified_error(document: &Document, error: String) -> () {
+    Document::query_selector(&document, ".error")
+        .unwrap()
+        .unwrap()
+        .set_inner_html(&error);
+
+    Document::query_selector(&document, ".loading_anim")
+        .unwrap()
+        .unwrap()
+        .set_class_name("loading_anim hidden");
+
+    Document::query_selector(&document, ".download")
+        .unwrap()
+        .unwrap()
+        .set_class_name("download hidden");
+
+    let img = Document::query_selector(&document, ".img")
+        .unwrap()
+        .unwrap();
+
+    img.set_class_name("img");
+    img.set_attribute("style", "background-image: none;")
+        .unwrap();
+}
+
+fn remove_errors(document: &Document) -> () {
+    Document::query_selector(&document, ".error")
+        .unwrap()
+        .unwrap()
+        .set_inner_html("");
 }
 
 fn main() {
