@@ -9,6 +9,7 @@ use img_utils::{base64_to_img, img_to_base64, resize_img};
 
 use chrono::offset::Local;
 use js_sys::Function;
+use serde_json::json;
 use web_sys::{window, Document, FileReader, HtmlInputElement, Window};
 
 #[function_component]
@@ -43,7 +44,7 @@ fn App() -> Html {
         log!(format!("{}", &file_vec[file_vec.len() - 1]));
 
         input_file.set_inner_html(&value.name());
-        if &file_vec[file_vec.len() - 1] != &"jpg" || &file_vec[file_vec.len() - 1] != &"png" {
+        if &file_vec[file_vec.len() - 1] != &"jpg" && &file_vec[file_vec.len() - 1] != &"png" {
             Document::query_selector(&document, ".base64_decoder")
                 .unwrap()
                 .unwrap()
@@ -163,20 +164,19 @@ fn App() -> Html {
                     }
                 }
 
-                let headers = Headers::new();
-                headers.append("Content-Type", "application/x-www-form-urlencoded");
+                let req_headers = Headers::new();
+                req_headers.append("Content-Type", "application/json");
 
-                let backend_url = &format!("http://localhost:4000/",);
+                let req_json = json!({
+                    "dataset": dataset_name.as_ref().unwrap_or(&String::from("emojis")),
+                    "colors": pixels_unique.join("-").as_str()
+                });
+
+                let backend_url = &format!("http://localhost:8000/",);
                 let dataset = Request::new(backend_url)
                     .method(Method::POST)
-                    .headers(headers)
-                    .body(format!(
-                        "dataset={}&colors={}",
-                        urlencoding::encode(
-                            dataset_name.as_ref().unwrap_or(&String::from("emojis"))
-                        ),
-                        urlencoding::encode(pixels_unique.join("-").as_str())
-                    ))
+                    .headers(req_headers)
+                    .body(req_json.to_string())
                     .send()
                     .await
                     .unwrap()
