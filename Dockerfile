@@ -1,9 +1,12 @@
-FROM rust:latest
+FROM rustlang/rust:nightly
 
-WORKDIR /usr/src/frontend
+WORKDIR /frontend
 
 COPY . .
 
+ENV CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse
 RUN rustup target add wasm32-unknown-unknown&&cargo install trunk
+
+EXPOSE 8080
 
 CMD trunk serve --release
