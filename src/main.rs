@@ -250,7 +250,7 @@ fn App() -> Html {
                 download_button.set_class_name("download");
 
                 loading_anim.set_class_name("loading_anim hidden");
-                Document::query_selector(&document, "div")
+                Document::query_selector(&document, ".time")
                     .unwrap()
                     .unwrap()
                     .set_inner_html(&time);
@@ -260,48 +260,54 @@ fn App() -> Html {
 
     html! {
         <>
-            <div></div>
-            <div class="content">
-                <p>{"Output image"}</p>
-                <div class={"img"} >
-                    <div class="loading_anim hidden"></div>
-                </div>
-                <p class="error"></p>
-                <a class="download hidden" download={"download.png"}>{"Download image"}</a>
+            <div class="header">
+              <h1>{"Make mosaic"}</h1>
             </div>
-
-            <div class="footer">
-                // invisble part of footer
-                <div class="base64_decoder" style="display: none;"></div>
-                <div style="width: 0; height: 0; overflow: hidden;">
-                    <input class="input_file" id="input_file" type="file" onchange={handle_file_input}/>
+            <div class="time"></div>
+            <div class="page">
+                <div class="content">
+                    <p>{"Output image"}</p>
+                    <div class={"img"} >
+                        <div class="loading_anim hidden"></div>
+                    </div>
+                    <p class="error"></p>
+                    <a class="download hidden" download={"download.png"}>{"Download image"}</a>
                 </div>
 
-                // content part of footer
-                <div class="widget">
-                    <p>{"Input image"}</p>
-                    <label class="file_upload" for="input_file" accept="image/jpeg" >{ "Upload file" }</label>
-                </div>
+                <div class="footer">
+                    // invisble part of footer
+                    <div class="base64_decoder" style="display: none;"></div>
+                    <div style="width: 0; height: 0; overflow: hidden;">
+                        <input class="input_file" id="input_file" type="file" onchange={handle_file_input}/>
+                    </div>
 
-                <div class="widget">
-                    <p>{"Resize scale"}</p>
-                    <select class="resize_select" oninput={handle_resize_select}>
-                        // <option value="256">{"256x256 pixels"}</option>
-                        <option value="128" selected=true>{"128x128 pixels"}</option>
-                        <option value="64">{"64x64 pixels"}</option>
-                    </select>
-                </div>
+                    // content part of footer
+                    <div class="widget">
+                        <p>{"Input image"}</p>
+                        <label class="file_upload" for="input_file" accept="image/jpeg" >{ "Upload file" }</label>
+                    </div>
 
-                <div class="widget">
-                    <p>{"Tile images"}</p>
-                    <select class="dataset_select" oninput={handle_dataset_select}>
-                        <option value="emojis" selected={true}>{"Emojis"}</option>
-                        <option value="cats">{"Cats"}</option>
-                    </select>
-                </div>
+                    <div class="widget">
+                        <p>{"Resize scale"}</p>
+                        <select class="resize_select" oninput={handle_resize_select}>
+                            // <option value="256">{"256x256 pixels"}</option>
+                            <option value="128" selected=true>{"128x128 pixels"}</option>
+                            <option value="64">{"64x64 pixels"}</option>
+                        </select>
+                    </div>
 
-                <button class="create" onclick={create_mosaic}>{ "Create mosaic" }</button>
+                    <div class="widget">
+                        <p>{"Tile images"}</p>
+                        <select class="dataset_select" oninput={handle_dataset_select}>
+                            <option value="emojis" selected={true}>{"Emojis"}</option>
+                            <option value="cats">{"Cats"}</option>
+                        </select>
+                    </div>
+
+                    <button class="create" onclick={create_mosaic}>{ "Create mosaic" }</button>
+                </div>
             </div>
+            <p class="author">{"Author: Tomkolron"}</p>
         </>
     }
 }
