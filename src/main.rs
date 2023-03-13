@@ -41,7 +41,6 @@ fn App() -> Html {
 
         let file_name = value.clone().name();
         let file_vec: Vec<&str> = file_name.split(".").collect();
-        log!(format!("{}", &file_vec[file_vec.len() - 1]));
 
         input_file.set_inner_html(&value.name());
         if &file_vec[file_vec.len() - 1] != &"jpg" && &file_vec[file_vec.len() - 1] != &"png" {
@@ -52,7 +51,7 @@ fn App() -> Html {
 
             return specified_error(
                 &document,
-                String::from("File type not supported use \".png\" or \".jpg\""),
+                String::from("File type not supported use .png, .jpg or .jpeg"),
             );
         } else {
             remove_errors(&document);
@@ -172,17 +171,27 @@ fn App() -> Html {
                     "colors": pixels_unique.join("-").as_str()
                 });
 
-                let backend_url = &format!("http://localhost:8000/",);
-                let dataset = Request::new(backend_url)
+                let api_url = &format!("http://localhost:8000/",);
+                let dataset = match Request::new(api_url)
                     .method(Method::POST)
                     .headers(req_headers)
                     .body(req_json.to_string())
                     .send()
                     .await
-                    .unwrap()
-                    .text()
-                    .await
-                    .unwrap();
+                {
+                    Ok(dataset) => dataset.text().await.unwrap(),
+                    Err(_e) => {
+                        specified_error(
+                            &document,
+                            String::from("Couldn't connect to api try later"),
+                        );
+                        return ();
+                    }
+                };
+                let req_time = format!(
+                    "request time: {}",
+                    (Local::now() - start).num_milliseconds()
+                );
 
                 let base64_imgs: Vec<&str> = dataset.split("\n").collect();
 
@@ -245,7 +254,7 @@ fn App() -> Html {
 
                 output_img_div.set_class_name("img");
 
-                let time = format!("{}", (Local::now() - start).num_milliseconds());
+                let time = format!("crate time: {}", (Local::now() - start).num_milliseconds());
 
                 download_button.set_class_name("download");
 
@@ -254,6 +263,11 @@ fn App() -> Html {
                     .unwrap()
                     .unwrap()
                     .set_inner_html(&time);
+
+                Document::query_selector(&document, ".req_time")
+                    .unwrap()
+                    .unwrap()
+                    .set_inner_html(&req_time);
             });
         })
     };
@@ -264,6 +278,7 @@ fn App() -> Html {
               <h1>{"Make mosaic"}</h1>
             </div>
             <div class="time"></div>
+            <div class="req_time"></div>
             <div class="page">
                 <div class="content">
                     <p>{"Output image"}</p>
@@ -284,7 +299,7 @@ fn App() -> Html {
                     // content part of footer
                     <div class="widget">
                         <p>{"Input image"}</p>
-                        <label class="file_upload" for="input_file" accept="image/jpeg" >{ "Upload file" }</label>
+                        <label class="file_upload" for="input_file" accept="image/jpeg image/png" >{ "Upload file" }</label>
                     </div>
 
                     <div class="widget">
