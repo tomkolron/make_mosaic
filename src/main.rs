@@ -165,19 +165,16 @@ fn App() -> Html {
                     }
                 }
 
-                let req_headers = Headers::new();
-                req_headers.append("Content-Type", "application/json");
-
-                let req_json = json!({
-                    "dataset": dataset_name.as_ref().unwrap_or(&String::from("emojis")),
-                    "colors": pixels_unique.join("-").as_str()
-                });
+                let req_data = format!(
+                    "{}\n{}",
+                    dataset_name.as_ref().unwrap_or(&String::from("emojis")),
+                    pixels_unique.join("-")
+                );
 
                 let start_req_time = Local::now();
                 let dataset = match Request::new(API_URL)
                     .method(Method::POST)
-                    .headers(req_headers)
-                    .body(req_json.to_string())
+                    .body(req_data)
                     .send()
                     .await
                 {
