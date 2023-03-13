@@ -44,7 +44,10 @@ fn App() -> Html {
         let file_vec: Vec<&str> = file_name.split(".").collect();
 
         input_file.set_inner_html(&value.name());
-        if &file_vec[file_vec.len() - 1] != &"jpg" && &file_vec[file_vec.len() - 1] != &"png" {
+        if &file_vec[file_vec.len() - 1] != &"jpg"
+            && &file_vec[file_vec.len() - 1] != &"png"
+            && &file_vec[file_vec.len() - 1] != &"jpeg"
+        {
             Document::query_selector(&document, ".base64_decoder")
                 .unwrap()
                 .unwrap()
@@ -108,8 +111,6 @@ fn App() -> Html {
                 let start_time = Local::now();
                 let window: Window = window().unwrap();
                 let document = window.document().unwrap();
-
-                // if Document::query_selector(&document, ".input_file")
 
                 let loading_anim = Document::query_selector(&document, ".loading_anim")
                     .unwrap()
