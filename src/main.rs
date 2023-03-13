@@ -1,4 +1,3 @@
-use gloo_console::log;
 use image::{DynamicImage, GenericImageView, RgbImage};
 use reqwasm::http::{Headers, Method, Request};
 use wasm_bindgen::JsCast;
@@ -11,6 +10,8 @@ use chrono::offset::Local;
 use js_sys::Function;
 use serde_json::json;
 use web_sys::{window, Document, FileReader, HtmlInputElement, Window};
+
+const API_URL: &str = "http://localhost:8000";
 
 #[function_component]
 fn App() -> Html {
@@ -104,7 +105,7 @@ fn App() -> Html {
             let resize_size = resize_size.clone();
 
             wasm_bindgen_futures::spawn_local(async move {
-                let start = Local::now();
+                let start_time = Local::now();
                 let window: Window = window().unwrap();
                 let document = window.document().unwrap();
 
@@ -171,8 +172,8 @@ fn App() -> Html {
                     "colors": pixels_unique.join("-").as_str()
                 });
 
-                let api_url = &format!("http://localhost:8000/",);
-                let dataset = match Request::new(api_url)
+                let start_req_time = Local::now();
+                let dataset = match Request::new(API_URL)
                     .method(Method::POST)
                     .headers(req_headers)
                     .body(req_json.to_string())
@@ -190,7 +191,7 @@ fn App() -> Html {
                 };
                 let req_time = format!(
                     "request time: {}",
-                    (Local::now() - start).num_milliseconds()
+                    (Local::now() - start_req_time).num_milliseconds()
                 );
 
                 let base64_imgs: Vec<&str> = dataset.split("\n").collect();
@@ -254,7 +255,10 @@ fn App() -> Html {
 
                 output_img_div.set_class_name("img");
 
-                let time = format!("crate time: {}", (Local::now() - start).num_milliseconds());
+                let time = format!(
+                    "create time: {}",
+                    (Local::now() - start_time).num_milliseconds()
+                );
 
                 download_button.set_class_name("download");
 
