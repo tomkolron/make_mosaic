@@ -190,7 +190,7 @@ fn App() -> Html {
                     }
                 };
                 let req_time = format!(
-                    "request time: {}",
+                    "Request time: {}",
                     (Local::now() - start_req_time).num_milliseconds()
                 );
 
@@ -256,7 +256,7 @@ fn App() -> Html {
                 output_img_div.set_class_name("img");
 
                 let time = format!(
-                    "create time: {}",
+                    "Create time: {}",
                     (Local::now() - start_time).num_milliseconds()
                 );
 
