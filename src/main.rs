@@ -1,5 +1,6 @@
-use image::{DynamicImage, GenericImageView, RgbImage};
-use reqwasm::http::{Headers, Method, Request};
+use gloo_console::log;
+use image::{imageops, DynamicImage, GenericImageView, RgbImage};
+use reqwasm::http::{Method, Request};
 use wasm_bindgen::JsCast;
 use yew::prelude::*;
 
@@ -8,7 +9,6 @@ use img_utils::{base64_to_img, img_to_base64, resize_img};
 
 use chrono::offset::Local;
 use js_sys::Function;
-use serde_json::json;
 use web_sys::{window, Document, FileReader, HtmlInputElement, Window};
 
 const API_URL: &str = "http://localhost:8000";
@@ -187,6 +187,7 @@ fn App() -> Html {
                         return ();
                     }
                 };
+
                 let req_time = format!(
                     "Request time: {}",
                     (Local::now() - start_req_time).num_milliseconds()
@@ -200,8 +201,8 @@ fn App() -> Html {
 
                 // actual mosaic loop
                 let mut index = 0;
-                for y in 0..input_img_resized.dimensions().0 {
-                    for x in 0..input_img_resized.dimensions().1 {
+                for y in 0..resize_size_int {
+                    for x in 0..resize_size_int {
                         let tile_x = (x * tile_size) as i64;
                         let tile_y = (y * tile_size) as i64;
 
@@ -211,13 +212,12 @@ fn App() -> Html {
                             .position(|r| r == pixel.as_str())
                             .unwrap();
 
-                        let tile_img_base64 = String::from(base64_imgs[img_index]);
-                        let tile_img = match base64_to_img(&tile_img_base64) {
+                        let tile_img = match base64_to_img(base64_imgs[img_index]) {
                             Some(img) => img.to_rgb8(),
                             None => return unkown_error(document),
                         };
 
-                        image::imageops::overlay(&mut new_image, &tile_img, tile_x, tile_y);
+                        imageops::overlay(&mut new_image, &tile_img, tile_x, tile_y);
                         index += 1;
                     }
                 }
