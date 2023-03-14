@@ -11,7 +11,7 @@ use chrono::offset::Local;
 use js_sys::Function;
 use web_sys::{window, Document, FileReader, HtmlInputElement, Window};
 
-const API_URL: &str = "http://localhost:8000";
+const API_URL: &str = "/api";
 
 #[function_component]
 fn App() -> Html {
