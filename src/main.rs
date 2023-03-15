@@ -21,6 +21,9 @@ fn App() -> Html {
     let resize_size = use_state(|| None);
     let resize_size_clone = resize_size.clone();
 
+    let quality = use_state(|| None);
+    let quality_clone = quality.clone();
+
     let tile_size: u32 = 16;
 
     let handle_file_input = Callback::from(move |event: Event| {
@@ -99,13 +102,33 @@ fn App() -> Html {
         resize_size.set(Some(value));
     });
 
+    let handle_quality_select = Callback::from(move |event: InputEvent| {
+        let window = window().unwrap();
+        let document = window.document().unwrap();
+
+        let label = Document::query_selector(&document, ".quality_wrapper > p")
+            .unwrap()
+            .unwrap();
+
+        let value = event
+            .target()
+            .unwrap()
+            .unchecked_into::<HtmlInputElement>()
+            .value();
+
+        label.set_inner_html(&format!("{}%", &value));
+        quality.set(Some(value));
+    });
+
     let create_mosaic = {
         let dataset_name = dataset_name_clone.clone();
         let resize_size = resize_size_clone.clone();
+        let quality = quality_clone.clone();
 
         Callback::from(move |_| {
             let dataset_name = dataset_name.clone();
             let resize_size = resize_size.clone();
+            let quality = quality.clone();
 
             wasm_bindgen_futures::spawn_local(async move {
                 let start_time = Local::now();
@@ -166,8 +189,9 @@ fn App() -> Html {
                 }
 
                 let req_data = format!(
-                    "{}\n{}",
+                    "{}\n{}\n{}",
                     dataset_name.as_ref().unwrap_or(&String::from("emojis")),
+                    quality.as_ref().unwrap_or(&String::from("50")),
                     pixels_unique.join("-")
                 );
 
@@ -305,6 +329,14 @@ fn App() -> Html {
                     </div>
 
                     <div class="widget">
+                        <p>{"Quality"}</p>
+                        <div class="quality_wrapper">
+                            <p>{"50%"}</p>
+                            <input class="quality" oninput={handle_quality_select} min="1" max="100" type="range"/>
+                        </div>
+                    </div>
+
+                    <div class="widget">
                         <p>{"Resize scale"}</p>
                         <select class="resize_select" oninput={handle_resize_select}>
                             <option value="128" selected=true>{"128x128 pixels"}</option>
@@ -323,7 +355,20 @@ fn App() -> Html {
                     <button class="create" onclick={create_mosaic}>{ "Create mosaic" }</button>
                 </div>
             </div>
-            <p class="author">{"Author: Tomkolron"}</p>
+            <div class="links">
+                <div>
+                    {"Author:"}
+                    <a href="https://gitlab.com/Tomkolron">{"tomkolron"}</a>
+                </div>
+                <div>
+                    {"Built with:"}
+                    <a href="https://yew.rs/">{"yew"}</a>
+                    {","}
+                    <a href="https://rocket.rs/">{"rocket"}</a>
+                    {","}
+                    <a href="https://github.com/image-rs/image">{"image"}</a>
+                </div>
+            </div>
         </>
     }
 }
