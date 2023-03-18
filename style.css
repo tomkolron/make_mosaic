@@ -105,6 +105,12 @@ body {
   100% { transform: rotate(360deg); }
 }
 
+.loading_wrap {
+  width: 80%;
+  height: 30px;
+  background: red;
+}
+
 .hidden {
   display: none;
 }

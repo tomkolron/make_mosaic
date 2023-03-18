@@ -47,3 +47,19 @@ pub fn base64_to_img(base64_img: &str) -> Option<DynamicImage> {
 
     output_img
 }
+
+// Takes a Rgba color and a vector of colors and returns the closest color to the to the single Rgba value
+pub fn get_wanted_color(wanted_color: [u8; 3], colors: &Vec<[u8; 3]>) -> usize {
+    let mut min_distance = (0, 0);
+
+    for (i, color) in colors.iter().enumerate() {
+        let distance = (wanted_color[0] as i32 - color[0] as i32).pow(2)
+            + (wanted_color[1] as i32 - color[1] as i32).pow(2)
+            + (wanted_color[2] as i32 - color[2] as i32).pow(2);
+
+        if min_distance.0 > distance || i == 0 {
+            min_distance = (distance, i);
+        }
+    }
+    min_distance.1
+}

@@ -1,28 +1,23 @@
-use gloo_console::log;
+// use gloo_console::log;
 use image::{imageops, DynamicImage, GenericImageView, RgbImage};
 use reqwasm::http::{Method, Request};
 use wasm_bindgen::JsCast;
 use yew::prelude::*;
 
 mod img_utils;
-use img_utils::{base64_to_img, img_to_base64, resize_img};
+use img_utils::{base64_to_img, get_wanted_color, img_to_base64, resize_img};
 
 use chrono::offset::Local;
 use js_sys::Function;
 use web_sys::{window, Document, FileReader, HtmlInputElement, Window};
 
-const API_URL: &str = "/api";
-
 #[function_component]
 fn App() -> Html {
-    let dataset_name = use_state(|| None);
+    let dataset_name = use_state(|| String::from("emojis"));
     let dataset_name_clone = dataset_name.clone();
 
-    let resize_size = use_state(|| None);
+    let resize_size = use_state(|| String::from("128"));
     let resize_size_clone = resize_size.clone();
-
-    let quality = use_state(|| None);
-    let quality_clone = quality.clone();
 
     let tile_size: u32 = 16;
 
@@ -90,7 +85,7 @@ fn App() -> Html {
             .unwrap()
             .unchecked_into::<HtmlInputElement>()
             .value();
-        dataset_name.set(Some(value));
+        dataset_name.set(value);
     });
 
     let handle_resize_select = Callback::from(move |event: InputEvent| {
@@ -99,47 +94,23 @@ fn App() -> Html {
             .unwrap()
             .unchecked_into::<HtmlInputElement>()
             .value();
-        resize_size.set(Some(value));
-    });
-
-    let handle_quality_select = Callback::from(move |event: InputEvent| {
-        let window = window().unwrap();
-        let document = window.document().unwrap();
-
-        let label = Document::query_selector(&document, ".quality_wrapper > p")
-            .unwrap()
-            .unwrap();
-
-        let value = event
-            .target()
-            .unwrap()
-            .unchecked_into::<HtmlInputElement>()
-            .value();
-
-        label.set_inner_html(&format!("{}%", &value));
-        quality.set(Some(value));
+        resize_size.set(value);
     });
 
     let create_mosaic = {
         let dataset_name = dataset_name_clone.clone();
         let resize_size = resize_size_clone.clone();
-        let quality = quality_clone.clone();
 
         Callback::from(move |_| {
             let dataset_name = dataset_name.clone();
             let resize_size = resize_size.clone();
-            let quality = quality.clone();
 
             wasm_bindgen_futures::spawn_local(async move {
                 let start_time = Local::now();
                 let window: Window = window().unwrap();
                 let document = window.document().unwrap();
 
-                let loading_anim = Document::query_selector(&document, ".loading_anim")
-                    .unwrap()
-                    .unwrap();
-
-                loading_anim.set_class_name("loading_anim");
+                set_loading(&document, true);
 
                 Document::query_selector(&document, ".error")
                     .unwrap()
@@ -150,7 +121,51 @@ fn App() -> Html {
                     .unwrap()
                     .unwrap();
 
-                output_img_div.set_class_name("img loading");
+                let dataset_colors_req = match Request::new("/api/get_colors")
+                    .method(Method::POST)
+                    .body(dataset_name.to_string())
+                    .send()
+                    .await
+                {
+                    Ok(dataset) => dataset.text().await.unwrap(),
+                    Err(_e) => {
+                        specified_error(
+                            &document,
+                            String::from("Couldn't connect to api try later"),
+                        );
+                        return ();
+                    }
+                };
+
+                let mut dataset_colors: Vec<[u8; 3]> = Vec::new();
+
+                for color in dataset_colors_req.split("\n") {
+                    let split: Vec<&str> = color.split(",").collect();
+                    let color: [u8; 3] = [
+                        split[0].parse().unwrap(),
+                        split[1].parse().unwrap(),
+                        split[2].parse().unwrap(),
+                    ];
+                    dataset_colors.push(color);
+                }
+
+                let dataset_imgs = match Request::new("/api/get_imgs")
+                    .method(Method::POST)
+                    .body(dataset_name.to_string())
+                    .send()
+                    .await
+                {
+                    Ok(dataset) => dataset.text().await.unwrap(),
+                    Err(_e) => {
+                        specified_error(
+                            &document,
+                            String::from("Couldn't connect to api try later"),
+                        );
+                        return ();
+                    }
+                };
+
+                let base64_imgs: Vec<&str> = dataset_imgs.split("\n").collect();
 
                 let input_img = Document::query_selector(&document, ".base64_decoder")
                     .unwrap()
@@ -168,73 +183,23 @@ fn App() -> Html {
                 };
 
                 // resize image
-                let resize_size_int: u32 = resize_size
-                    .as_ref()
-                    .unwrap_or(&String::from("128"))
-                    .parse()
-                    .unwrap();
+                let resize_size_int: u32 = resize_size.parse().unwrap();
                 let input_img_resized = resize_img(input_img, (resize_size_int, resize_size_int));
-
-                let mut pixels: Vec<String> = Vec::new();
-                let mut pixels_unique: Vec<String> = Vec::new();
-                for y in 0..input_img_resized.dimensions().0 {
-                    for x in 0..input_img_resized.dimensions().1 {
-                        let pixel = input_img_resized.get_pixel(x, y);
-                        let pixel_str = format!("{},{},{}", pixel[0], pixel[1], pixel[2]);
-                        if !pixels.contains(&pixel_str) {
-                            pixels_unique.push(pixel_str.clone());
-                        }
-                        pixels.push(pixel_str.clone());
-                    }
-                }
-
-                let req_data = format!(
-                    "{}\n{}\n{}",
-                    dataset_name.as_ref().unwrap_or(&String::from("emojis")),
-                    quality.as_ref().unwrap_or(&String::from("50")),
-                    pixels_unique.join("-")
-                );
-
-                let start_req_time = Local::now();
-                let dataset = match Request::new(API_URL)
-                    .method(Method::POST)
-                    .body(req_data)
-                    .send()
-                    .await
-                {
-                    Ok(dataset) => dataset.text().await.unwrap(),
-                    Err(_e) => {
-                        specified_error(
-                            &document,
-                            String::from("Couldn't connect to api try later"),
-                        );
-                        return ();
-                    }
-                };
-
-                let req_time = format!(
-                    "Request time: {}",
-                    (Local::now() - start_req_time).num_milliseconds()
-                );
-
-                let base64_imgs: Vec<&str> = dataset.split("\n").collect();
 
                 // create empty image for mosaic
                 let mut new_image =
                     RgbImage::new(resize_size_int * tile_size, resize_size_int * tile_size);
 
                 // actual mosaic loop
-                let mut index = 0;
                 for y in 0..resize_size_int {
                     for x in 0..resize_size_int {
                         let tile_x = (x * tile_size) as i64;
                         let tile_y = (y * tile_size) as i64;
 
-                        let pixel = &pixels[index];
-                        let img_index = pixels_unique
-                            .iter()
-                            .position(|r| r == pixel.as_str())
-                            .unwrap();
+                        let pixel = input_img_resized.get_pixel(x, y);
+
+                        let img_index =
+                            get_wanted_color([pixel[0], pixel[1], pixel[2]], &dataset_colors);
 
                         let tile_img = match base64_to_img(base64_imgs[img_index]) {
                             Some(img) => img.to_rgb8(),
@@ -242,7 +207,6 @@ fn App() -> Html {
                         };
 
                         imageops::overlay(&mut new_image, &tile_img, tile_x, tile_y);
-                        index += 1;
                     }
                 }
 
@@ -284,16 +248,12 @@ fn App() -> Html {
 
                 download_button.set_class_name("download");
 
-                loading_anim.set_class_name("loading_anim hidden");
+                set_loading(&document, false);
+
                 Document::query_selector(&document, ".time")
                     .unwrap()
                     .unwrap()
                     .set_inner_html(&time);
-
-                Document::query_selector(&document, ".req_time")
-                    .unwrap()
-                    .unwrap()
-                    .set_inner_html(&req_time);
             });
         })
     };
@@ -326,14 +286,6 @@ fn App() -> Html {
                     <div class="widget">
                         <p>{"Input image"}</p>
                         <label class="file_upload" for="input_file" accept="image/jpeg image/png" >{ "Upload file" }</label>
-                    </div>
-
-                    <div class="widget">
-                        <p>{"Quality"}</p>
-                        <div class="quality_wrapper">
-                            <p>{"50%"}</p>
-                            <input class="quality" oninput={handle_quality_select} min="1" max="100" type="range"/>
-                        </div>
                     </div>
 
                     <div class="widget">
@@ -428,6 +380,23 @@ fn remove_errors(document: &Document) -> () {
         .unwrap()
         .unwrap()
         .set_inner_html("");
+}
+
+fn set_loading(document: &Document, state: bool) -> () {
+    let loading_wrap = Document::query_selector(&document, ".loading_anim")
+        .unwrap()
+        .unwrap();
+
+    let output_img_div = Document::query_selector(&document, ".img")
+        .unwrap()
+        .unwrap();
+    if state {
+        loading_wrap.set_class_name("loading_anim");
+        output_img_div.set_class_name("img loading");
+    } else {
+        loading_wrap.set_class_name("loading_anim hidden");
+        output_img_div.set_class_name("img");
+    }
 }
 
 fn main() {
