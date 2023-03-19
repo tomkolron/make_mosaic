@@ -8,6 +8,7 @@ mod img_utils;
 use img_utils::{base64_to_img, get_wanted_color, img_to_base64, resize_img};
 
 use chrono::offset::Local;
+use hex::decode;
 use js_sys::Function;
 use web_sys::{window, Document, FileReader, HtmlInputElement, Window};
 
@@ -144,13 +145,9 @@ fn App() -> Html {
 
                 let mut dataset_colors: Vec<[u8; 3]> = Vec::new();
 
-                for color in dataset_colors_req.split("\n") {
-                    let split: Vec<&str> = color.split(",").collect();
-                    let color: [u8; 3] = [
-                        split[0].parse().unwrap(),
-                        split[1].parse().unwrap(),
-                        split[2].parse().unwrap(),
-                    ];
+                for hex in dataset_colors_req.split("\n") {
+                    let rgb = decode(hex).unwrap();
+                    let color: [u8; 3] = [rgb[0], rgb[1], rgb[2]];
                     dataset_colors.push(color);
                 }
 
