@@ -63,8 +63,13 @@ fn App() -> Html {
             .unwrap()
             .unwrap();
 
+        let name_full = value.name();
+        let vec = name_full.split(".").collect::<Vec<&str>>();
+        let name = vec[0];
+        let extention = vec[1];
+
         download_button
-            .set_attribute("download", &format!("mosaic_{}", &value.name()))
+            .set_attribute("download", &format!("{}_mosaic.{}", name, extention))
             .unwrap();
 
         let reader = FileReader::new().unwrap();
@@ -301,6 +306,7 @@ fn App() -> Html {
                         <select class="dataset_select" oninput={handle_dataset_select}>
                             <option value="emojis" selected={true}>{"Emojis"}</option>
                             <option value="cats">{"Cats"}</option>
+                            <option value="birds">{"Birds"}</option>
                         </select>
                     </div>
 
@@ -313,12 +319,12 @@ fn App() -> Html {
                     <a href="https://gitlab.com/Tomkolron">{"tomkolron"}</a>
                 </div>
                 <div>
-                    {"Built with:"}
+                    {"Tools:"}
+                    <a href="https://www.rust-lang.org/learn">{"rust"}</a>
+                    {","}
                     <a href="https://yew.rs/">{"yew"}</a>
                     {","}
-                    <a href="https://rocket.rs/">{"rocket"}</a>
-                    {","}
-                    <a href="https://github.com/image-rs/image">{"image"}</a>
+                    <a href="https://actix_web.rs/">{"actix"}</a>
                 </div>
             </div>
         </>
