@@ -264,6 +264,7 @@ fn App() -> Html {
         <>
             <div class="header">
               <h1>{"Make mosaic"}</h1>
+              <p>{"create a beautiful mosaic with any image"}</p>
             </div>
             <div class="time"></div>
             <div class="req_time"></div>
@@ -312,7 +313,7 @@ fn App() -> Html {
             </div>
             <div class="links">
                 <div>
-                    {"Author:"}
+                    {"Creator:"}
                     <a href="https://gitlab.com/Tomkolron">{"tomkolron"}</a>
                 </div>
                 <div>
