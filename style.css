@@ -1,16 +1,20 @@
 :root {
-  /* --main-bg-grad: linear-gradient(45deg, rgba(255,0,0,1) 0%, rgba(66,187,196,1) 100%); */
-  --main-bg-grad: linear-gradient(45deg, rgba(124,182,118,1) 0%, rgba(66,187,196,1) 100%);
-  --main-btn-color: #93E1D8;
-  --main-text-color: #22223B;
-  --compliment-color: #A28ADA;
   --large-text-size: 20px;
   --medium-text-size: 15px;
   --small-text-size: 14px;
+
+  --title-font-size: 36px;
+  --main-text-color: #FEE39F;
+  --background-color: #264653;
+  --container-background-color: #385370;
+  --primary-button-color: #C373E8;
+  --primary-button-color-hover: #9B58B9;
+  --secondery-button-color: #8087EA;
+  --secondery-button-color-hover: #6369BF;
 }
 html {
   height: 100vh;
-  background: var(--main-bg-grad);
+  background: var(--background-color);
 }
 
 body {
@@ -22,31 +26,41 @@ body {
 }
 
 .header > h1 {
-  font-family: 'Climate crisis', cursive;
+  /* font-family: 'Climate crisis', cursive; */
+  font-size: var(--title-font-size);
+  color: var(--main-text-color);
+  font-family: 'Ultra', serif;
   font-weight: 100;
   letter-spacing: 3px;
   text-align: center;
+  margin-bottom: 10px;
+}
+
+.header > p {
+  font-family: 'Poppins', sans-serif;
+  color: var(--main-text-color);
+  font-size: var(--large-text-size);
 }
 
 .content {
-  background: var(--compliment-color);
-  border: 3px var(--main-text-color) solid;
-  border-radius: 15px;
-  box-shadow: -2px 2px var(--main-text-color);
+  background: var(--container-background-color);
+  border-radius: 40px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 20px;
+  padding: 40px;
   margin-top: 20px;
+}
+
+.content > p {
+  margin-bottom: 20px !important;
 }
 
 .footer {
   margin-top: 20px;
-  background: var(--compliment-color);
-  border: 3px var(--main-text-color) solid;
-  border-radius: 15px;
-  box-shadow: -2px 2px var(--main-text-color);
+  background: var(--container-background-color);
+  border-radius: 40px;
   display: flex;
   flex-direction: column;
   justify-content: space-around;
@@ -69,18 +83,17 @@ body {
   margin-top: 10px;
   font-size: var(--small-text-size);
   font-family: 'Poppins', sans-serif;
+  color: var(--main-text-color);
   display: flex;
   gap: 5px;
 }
 
 .img {
-  width: 80vw;
+  width: 75vw;
   aspect-ratio: 1;
   background-size: cover;
   background-color: #fff;
-  border: 3px var(--main-text-color) solid;
-  box-shadow: -2px 2px var(--main-text-color);
-  border-radius: 15px;
+  border-radius: 30px;
   display: grid;
   place-items: center;
 }
@@ -117,20 +130,19 @@ body {
 
 .create {
   outline: none;
-  border: 3px var(--main-text-color) solid;
-  border-radius: 15px;
-  background: #19D9FF;
+  border-radius: 30px;
+  background: var(--primary-button-color);
   padding: 15px;
+  border: none;
+  color: var(--background-color);
   font-family: 'Poppins', sans-serif;
   font-size: var(--large-text-size);
-  box-shadow: -2px 2px var(--main-text-color);
-  transition: background .25s, box-shadow .25s;
+  transition: background .25s;
   margin-top: 15px;
 }
 
 .create:hover {
-  box-shadow: -4px 4px var(--main-text-color);
-  background: #25A2BB;
+  background: var(--primary-button-color-hover);
   cursor: pointer;
 }
 
@@ -142,20 +154,19 @@ body {
   font-family: 'Poppins', sans-serif;
   font-size: var(--medium-text-size);
   text-decoration: none;
-  color: var(--main-text-color);
-  background: #B0B0B0;
-  padding: 10px;
-  border: 3px var(--main-text-color) solid;
-  border-radius: 15px;
-  box-shadow: -2px 2px var(--main-text-color);
-  margin-top: 10px;
+  border: none;
+  color: var(--background-color);
+  background: var(--secondery-button-color);
+  padding: 15px;
+  border-radius: 30px;
+  margin-top: 15px;
   transition: background .25s, box-shadow .25s;
   outline: none;
 }
 
 .file_upload:hover, .download:hover, .dataset_select:hover, .resize_select:hover {
-  background: #939393;
-  box-shadow: -4px 4px var(--main-text-color);
+  background: var(--secondery-button-color-hover);
+  cursor: pointer;
 }
 
 .file_upload {
@@ -170,6 +181,7 @@ p {
   font-family: 'Poppins', sans-serif;
   margin-bottom: 5px !important;
   margin-top: 0px;
+  font-weight: bold;
   font-size: var(--large-text-size);
   color: var(--main-text-color);
   text-align: center;
@@ -197,6 +209,15 @@ p {
 }
 
 @media (min-width: 769px) {
+  .header > h1 {
+    font-size: 60px;
+  }
+
+  .header > p {
+    font-size: 36px;
+  }
+
+
   .page {
     display: flex;
     justify-content: center;
@@ -204,22 +225,23 @@ p {
   }
 
   .img {
-    width: 35vw;
+    width: 30vw;
   }
 
   .links {
     gap: 40px;
   }
+
+  :root {
+    --large-text-size: 27px;
+    --medium-text-size: 20px;
+    --small-text-size: 19px;
+  }
 }
 
 @media (min-width: 1441px) {
   .img {
-    width: 25vw;
+    width: 20vw;
   }
 
-  :root {
-    --large-text-size: 25px;
-    --medium-text-size: 20px;
-    --small-text-size: 19px;
-  }
 }
