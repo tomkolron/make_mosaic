@@ -20,6 +20,8 @@ fn App() -> Html {
     let resize_size = use_state(|| String::from("128"));
     let resize_size_clone = resize_size.clone();
 
+    let img_fullscreen = use_state(|| false);
+
     let tile_size: u32 = 16;
 
     let handle_file_input = Callback::from(move |event: Event| {
@@ -102,6 +104,29 @@ fn App() -> Html {
             .value();
         resize_size.set(value);
     });
+
+    let handle_img_fullscreen = move |_| {
+        let window = window().unwrap();
+        let document = window.document().unwrap();
+        let img = Document::query_selector(&document, ".img")
+            .unwrap()
+            .unwrap();
+        let content = Document::query_selector(&document, ".content")
+            .unwrap()
+            .unwrap();
+
+        gloo_console::log!("d");
+        if img.get_attribute("style").unwrap() != "" {
+            gloo_console::log!("d");
+            if *img_fullscreen == false {
+                content.set_class_name("content fullscreen");
+            } else {
+                content.set_class_name("content");
+            }
+
+            img_fullscreen.set(!*img_fullscreen);
+        }
+    };
 
     let create_mosaic = {
         let dataset_name = dataset_name_clone.clone();
@@ -205,6 +230,7 @@ fn App() -> Html {
 
                         let tile_img = match base64_to_img(base64_imgs[img_index]) {
                             Some(img) => img.to_rgb8(),
+
                             None => return unkown_error(document),
                         };
 
@@ -256,6 +282,11 @@ fn App() -> Html {
                     .unwrap()
                     .unwrap()
                     .set_inner_html(&time);
+
+                Document::query_selector(&document, ".img")
+                    .unwrap()
+                    .unwrap()
+                    .set_class_name("img loaded");
             });
         })
     };
@@ -271,7 +302,8 @@ fn App() -> Html {
             <div class="page">
                 <div class="content">
                     <p>{"Output image"}</p>
-                    <div class={"img"} >
+                    <div class="mask"></div>
+                    <div class={"img"} onclick={handle_img_fullscreen} style="">
                         <div class="loading_anim hidden"></div>
                     </div>
                     <p class="error"></p>

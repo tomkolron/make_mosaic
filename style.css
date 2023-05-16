@@ -12,6 +12,7 @@
   --secondery-button-color: #8087EA;
   --secondery-button-color-hover: #6369BF;
 }
+
 html {
   height: 100vh;
   background: var(--background-color);
@@ -97,6 +98,30 @@ body {
   display: grid;
   place-items: center;
 }
+
+.img.loaded:hover {
+  cursor: pointer;
+}
+
+.fullscreen > .mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: #000 !important;
+  width: 100%;
+  height: 100%;
+  opacity: 50%;
+}
+
+.fullscreen > .img {
+  width: 80vh !important;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 0 !important;
+  transform: translate(-50%, -50%);
+}
+
 
 .loading {
   background: #B5B5B5 !important;
