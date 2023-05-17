@@ -115,9 +115,7 @@ fn App() -> Html {
             .unwrap()
             .unwrap();
 
-        gloo_console::log!("d");
         if img.get_attribute("style").unwrap() != "" {
-            gloo_console::log!("d");
             if *img_fullscreen == false {
                 content.set_class_name("content fullscreen");
             } else {
