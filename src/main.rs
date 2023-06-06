@@ -1,4 +1,4 @@
-// use gloo_console::log;
+use gloo_console::log;
 use image::{imageops, DynamicImage, GenericImageView, RgbImage};
 use reqwasm::http::{Method, Request};
 use wasm_bindgen::JsCast;
@@ -6,6 +6,9 @@ use yew::prelude::*;
 
 mod img_utils;
 use img_utils::{base64_to_img, get_wanted_color, img_to_base64, resize_img};
+
+mod errors;
+use errors::{remove_errors, specified_error, unkown_error};
 
 use chrono::offset::Local;
 use hex::decode;
@@ -41,13 +44,13 @@ fn App() -> Html {
             .unwrap()
             .unwrap();
 
-        let file_name = value.clone().name();
-        let file_vec: Vec<&str> = file_name.split(".").collect();
+        let file_name = value.name();
+        let file_vec: Vec<&str> = file_name.split('.').collect();
 
         input_file.set_inner_html(&value.name());
-        if &file_vec[file_vec.len() - 1] != &"jpg"
-            && &file_vec[file_vec.len() - 1] != &"png"
-            && &file_vec[file_vec.len() - 1] != &"jpeg"
+        if *file_vec[file_vec.len() - 1] != *"jpg"
+            && *file_vec[file_vec.len() - 1] != *"png"
+            && *file_vec[file_vec.len() - 1] != *"jpeg"
         {
             Document::query_selector(&document, ".base64_decoder")
                 .unwrap()
@@ -67,7 +70,7 @@ fn App() -> Html {
             .unwrap();
 
         let name_full = value.name();
-        let vec = name_full.split(".").collect::<Vec<&str>>();
+        let vec = name_full.split('.').collect::<Vec<&str>>();
         let name = vec[0];
         let extention = vec[1];
 
@@ -114,12 +117,28 @@ fn App() -> Html {
         let content = Document::query_selector(&document, ".content")
             .unwrap()
             .unwrap();
+        let body = Document::query_selector(&document, "body")
+            .unwrap()
+            .unwrap();
 
         if img.get_attribute("style").unwrap() != "" {
-            if *img_fullscreen == false {
-                content.set_class_name("content fullscreen");
+            let screen_size = (body.client_width(), body.client_height());
+            if !*img_fullscreen {
+                match screen_size {
+                    s if s.0 > s.1 => {
+                        content.set_class_name("content fullscreen h");
+                    }
+                    s if s.0 < s.1 => {
+                        content.set_class_name("content fullscreen v");
+                    }
+                    _ => {
+                        content.set_class_name("content fullscreen");
+                    }
+                }
+                body.set_class_name("fullscreen");
             } else {
                 content.set_class_name("content");
+                body.set_class_name("");
             }
 
             img_fullscreen.set(!*img_fullscreen);
@@ -127,8 +146,8 @@ fn App() -> Html {
     };
 
     let create_mosaic = {
-        let dataset_name = dataset_name_clone.clone();
-        let resize_size = resize_size_clone.clone();
+        let dataset_name = dataset_name_clone;
+        let resize_size = resize_size_clone;
 
         Callback::from(move |_| {
             let dataset_name = dataset_name.clone();
@@ -162,13 +181,13 @@ fn App() -> Html {
                             &document,
                             String::from("Couldn't connect to api try later"),
                         );
-                        return ();
+                        return;
                     }
                 };
 
                 let mut dataset_colors: Vec<[u8; 3]> = Vec::new();
 
-                for hex in dataset_colors_req.split("\n") {
+                for hex in dataset_colors_req.split('\n') {
                     let rgb = decode(hex).unwrap();
                     let color: [u8; 3] = [rgb[0], rgb[1], rgb[2]];
                     dataset_colors.push(color);
@@ -186,18 +205,18 @@ fn App() -> Html {
                             &document,
                             String::from("Couldn't connect to api try later"),
                         );
-                        return ();
+                        return;
                     }
                 };
 
-                let base64_imgs: Vec<&str> = dataset_imgs.split("\n").collect();
+                let base64_imgs: Vec<&str> = dataset_imgs.split('\n').collect();
 
                 let input_img = Document::query_selector(&document, ".base64_decoder")
                     .unwrap()
                     .unwrap()
                     .inner_html();
 
-                if input_img == "" {
+                if input_img.is_empty() {
                     return specified_error(&document, String::from("First upload a valid image"));
                 }
 
@@ -359,71 +378,12 @@ fn App() -> Html {
     }
 }
 
-fn unkown_error(document: Document) -> () {
-    Document::query_selector(&document, ".error")
-        .unwrap()
-        .unwrap()
-        .set_inner_html("Unkown error try a diffrent image or try again later");
-
-    Document::query_selector(&document, ".loading_anim")
-        .unwrap()
-        .unwrap()
-        .set_class_name("loading_anim hidden");
-
-    Document::query_selector(&document, ".download")
-        .unwrap()
-        .unwrap()
-        .set_class_name("download hidden");
-
-    let img = Document::query_selector(&document, ".img")
+fn set_loading(document: &Document, state: bool) {
+    let loading_wrap = Document::query_selector(document, ".loading_anim")
         .unwrap()
         .unwrap();
 
-    img.set_class_name("img");
-    img.set_attribute("style", "background-image: none;")
-        .unwrap();
-}
-
-fn specified_error(document: &Document, error: String) -> () {
-    Document::query_selector(&document, ".error")
-        .unwrap()
-        .unwrap()
-        .set_inner_html(&error);
-
-    Document::query_selector(&document, ".loading_anim")
-        .unwrap()
-        .unwrap()
-        .set_class_name("loading_anim hidden");
-
-    Document::query_selector(&document, ".download")
-        .unwrap()
-        .unwrap()
-        .set_class_name("download hidden");
-
-    let img = Document::query_selector(&document, ".img")
-        .unwrap()
-        .unwrap();
-
-    img.set_class_name("img");
-    img.set_attribute("style", "background-image: none;")
-        .unwrap();
-}
-
-fn remove_errors(document: &Document) -> () {
-    Document::query_selector(&document, ".error")
-        .unwrap()
-        .unwrap()
-        .set_inner_html("");
-}
-
-fn set_loading(document: &Document, state: bool) -> () {
-    let loading_wrap = Document::query_selector(&document, ".loading_anim")
-        .unwrap()
-        .unwrap();
-
-    let output_img_div = Document::query_selector(&document, ".img")
-        .unwrap()
-        .unwrap();
+    let output_img_div = Document::query_selector(document, ".img").unwrap().unwrap();
     if state {
         loading_wrap.set_class_name("loading_anim");
         output_img_div.set_class_name("img loading");

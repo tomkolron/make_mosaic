@@ -1,5 +1,4 @@
 use base64_light::*;
-// use gloo_console::log;
 use image::{
     imageops::FilterType, DynamicImage, EncodableLayout, GenericImageView, ImageOutputFormat,
 };
@@ -8,7 +7,6 @@ use std::io::Cursor;
 // Takes and image and a 2 u32 vector and returns a base64 string of the resized image
 pub fn resize_img(mut img: DynamicImage, output_size: (u32, u32)) -> DynamicImage {
     let mut resize_size: (u32, u32) = output_size;
-    let mut crop_size = (0, 0);
 
     if img.dimensions().0 > img.dimensions().1 {
         resize_size.0 = img.dimensions().0 - (img.dimensions().1 - output_size.0);
@@ -16,11 +14,21 @@ pub fn resize_img(mut img: DynamicImage, output_size: (u32, u32)) -> DynamicImag
         resize_size.1 = img.dimensions().1 - (img.dimensions().0 - output_size.1);
     }
 
-    if img.dimensions().0 > img.dimensions().1 {
-        crop_size = (output_size.0 / 4, 0);
-    } else if img.dimensions().1 > img.dimensions().0 {
-        crop_size = (0, output_size.1 / 4);
-    }
+    let (crop_size, resize_size) = match img.dimensions() {
+        d if d.0 > d.1 => (
+            // crop size
+            (output_size.0 / 4, 0),
+            // resize size
+            (d.0 - (d.1 - output_size.0), output_size.1),
+        ),
+        d if d.0 < d.1 => (
+            // crop size
+            (0, output_size.1 / 4),
+            // resize size
+            (output_size.1, d.1 - (d.0 - output_size.0)),
+        ),
+        _ => ((0, 0), output_size),
+    };
 
     img = img
         .resize(resize_size.0, resize_size.1, FilterType::Nearest)
@@ -49,7 +57,7 @@ pub fn base64_to_img(base64_img: &str) -> Option<DynamicImage> {
 }
 
 // Takes a Rgba color and a vector of colors and returns the closest color to the to the single Rgba value
-pub fn get_wanted_color(wanted_color: [u8; 3], colors: &Vec<[u8; 3]>) -> usize {
+pub fn get_wanted_color(wanted_color: [u8; 3], colors: &[[u8; 3]]) -> usize {
     let mut min_distance = (0, 0);
 
     for (i, color) in colors.iter().enumerate() {

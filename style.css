@@ -113,8 +113,11 @@ body {
   opacity: 50%;
 }
 
+body.fullscreen {
+  overflow: hidden;
+}
+
 .fullscreen > .img {
-  width: 80vh !important;
   position: absolute;
   top: 50%;
   left: 50%;
@@ -122,6 +125,15 @@ body {
   transform: translate(-50%, -50%);
 }
 
+
+.h > .img {
+ height: 90vh !important; 
+ width: 100vh !important; 
+}
+.v > .img {
+ width: 90vw !important; 
+ height: 90vw !important; 
+}
 
 .loading {
   background: #B5B5B5 !important;
@@ -252,6 +264,10 @@ p {
   .img {
     width: 30vw;
   }
+
+  /* .fullscreen > .img { */
+  /*   width: 80vw !important; */
+  /* } */
 
   .links {
     gap: 40px;
