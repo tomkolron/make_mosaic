@@ -1,4 +1,5 @@
 use crate::errors::{remove_errors, specified_error};
+use gloo_console::log;
 use js_sys::Function;
 use wasm_bindgen::JsCast;
 use web_sys::{window, Document, FileReader, HtmlInputElement};
@@ -24,12 +25,12 @@ pub fn file_input() -> Html {
             .unwrap();
 
         let file_name = value.name();
-        let file_vec: Vec<&str> = file_name.split('.').collect();
+        let file_vec = file_name.split('.').collect::<Vec<&str>>();
 
         input_file.set_inner_html(&value.name());
-        if *file_vec[file_vec.len() - 1] != *"jpg"
-            && *file_vec[file_vec.len() - 1] != *"png"
-            && *file_vec[file_vec.len() - 1] != *"jpeg"
+        if file_vec[file_vec.len() - 1] != "jpg"
+            && file_vec[file_vec.len() - 1] != "png"
+            && file_vec[file_vec.len() - 1] != "jpeg"
         {
             Document::query_selector(&document, ".base64_decoder")
                 .unwrap()
@@ -48,10 +49,8 @@ pub fn file_input() -> Html {
             .unwrap()
             .unwrap();
 
-        let name_full = value.name();
-        let vec = name_full.split('.').collect::<Vec<&str>>();
-        let name = vec[0];
-        let extention = vec[1];
+        let name = file_vec[0];
+        let extention = file_vec[1];
 
         download_button
             .set_attribute("download", &format!("{}_mosaic.{}", name, extention))
