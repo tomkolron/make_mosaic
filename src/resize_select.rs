@@ -1,10 +1,10 @@
-use crate::Props;
+use crate::ResizeProps;
 use wasm_bindgen::JsCast;
 use web_sys::HtmlInputElement;
 use yew::prelude::*;
 
 #[function_component(ResizeSelect)]
-pub fn resize_select(props: &Props) -> Html {
+pub fn resize_select(props: &ResizeProps) -> Html {
     let resize_select_clone = props.resize_select.clone();
 
     let handle_resize_select = Callback::from(move |event: InputEvent| {
@@ -15,6 +15,7 @@ pub fn resize_select(props: &Props) -> Html {
             .value();
         resize_select_clone.emit(value);
     });
+
     html! {
         <div class="widget">
             <p>{"Resize scale"}</p>

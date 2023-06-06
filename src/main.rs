@@ -16,6 +16,9 @@ use file_input::FileInput;
 mod resize_select;
 use resize_select::ResizeSelect;
 
+mod dataset_select;
+use dataset_select::DatasetSelect;
+
 use chrono::offset::Local;
 use hex::decode;
 use web_sys::{window, Document, HtmlInputElement, Window};
@@ -23,8 +26,13 @@ use web_sys::{window, Document, HtmlInputElement, Window};
 use yew::{function_component, html, Callback, Html, Properties};
 
 #[derive(Properties, PartialEq)]
-pub struct Props {
+pub struct ResizeProps {
     pub resize_select: Callback<String>,
+}
+
+#[derive(Properties, PartialEq)]
+pub struct DatasetProps {
+    pub dataset_select: Callback<String>,
 }
 
 #[function_component]
@@ -39,12 +47,7 @@ fn App() -> Html {
 
     let tile_size: u32 = 16;
 
-    let handle_dataset_select = Callback::from(move |event: InputEvent| {
-        let value = event
-            .target()
-            .unwrap()
-            .unchecked_into::<HtmlInputElement>()
-            .value();
+    let dataset_select = Callback::from(move |value: String| {
         dataset_name.set(value);
     });
 
@@ -272,23 +275,14 @@ fn App() -> Html {
                 </div>
 
                 <div class="footer">
-                    // invisble part of footer
-
                     // content part of footer
                     <FileInput/>
 
                     // selection for resize scale of image
                     <ResizeSelect {resize_select} />
 
-
-                    <div class="widget">
-                        <p>{"Tile images"}</p>
-                        <select class="dataset_select" oninput={handle_dataset_select}>
-                            <option value="emojis" selected={true}>{"Emojis"}</option>
-                            <option value="cats">{"Cats"}</option>
-                            <option value="birds">{"Birds"}</option>
-                        </select>
-                    </div>
+                    // selection for dataset to use (aka tile images)
+                    <DatasetSelect {dataset_select} />
 
                     <button class="create" onclick={create_mosaic}>{ "Create mosaic" }</button>
                 </div>
