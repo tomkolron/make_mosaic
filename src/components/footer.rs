@@ -6,7 +6,7 @@ pub fn footer() -> Html {
          <div class="links">
              <div>
                  <div class="gitlab_logo"></div>
-                 <a href="https://gitlab.com/Tomkolron">{"Gitlab"}</a>
+                 <a href="https://gitlab.com/Tomkolron" target="_blank">{"Gitlab"}</a>
              </div>
         </div>
     }
