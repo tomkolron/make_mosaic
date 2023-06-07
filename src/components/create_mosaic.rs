@@ -1,5 +1,5 @@
+use crate::components::set_img_loading;
 use crate::img_utils::{base64_to_img, get_wanted_color, img_to_base64, resize_img};
-use crate::set_img_loading::set_loading;
 use crate::MosaicProps;
 use image::{imageops, DynamicImage, GenericImageView, RgbImage};
 use reqwasm::http::{Method, Request};
@@ -27,7 +27,7 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
                 let window: Window = window().unwrap();
                 let document = window.document().unwrap();
 
-                set_loading(&document, true);
+                set_img_loading(&document, true);
 
                 let input_img = Document::query_selector(&document, ".base64_decoder")
                     .unwrap()
@@ -162,7 +162,7 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
 
                 download_button.set_class_name("download");
 
-                set_loading(&document, false);
+                set_img_loading(&document, false);
 
                 Document::query_selector(&document, ".time")
                     .unwrap()

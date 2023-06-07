@@ -43,33 +43,31 @@ body {
   font-size: var(--large-text-size);
 }
 
-.content {
+.panel {
   background: var(--container-background-color);
   border-radius: 40px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
+}
+
+.output.panel {
+  justify-content: center;
   padding: 40px;
   margin-top: 20px;
 }
 
-.content > p {
+.output.panel > p {
   margin-bottom: 20px !important;
 }
 
-.footer {
+.control.panel {
   margin-top: 20px;
-  background: var(--container-background-color);
-  border-radius: 40px;
-  display: flex;
-  flex-direction: column;
   justify-content: space-around;
-  align-items: center;
   padding: 20px;
 }
 
-.footer > * {
+.control.panel > * {
   margin-bottom: 10px;
 }
 
@@ -255,7 +253,7 @@ p {
   }
 
 
-  .page {
+  .body {
     display: flex;
     justify-content: center;
     gap: 35px;
@@ -264,10 +262,6 @@ p {
   .img {
     width: 30vw;
   }
-
-  /* .fullscreen > .img { */
-  /*   width: 80vw !important; */
-  /* } */
 
   .links {
     gap: 40px;

@@ -1,15 +1,11 @@
 use yew::prelude::*;
 
 mod components;
-use components::{
-    create_mosaic::CreateMosiac, dataset_select::DatasetSelect, file_input::FileInput,
-    output_image::OutputImage, resize_select::ResizeSelect,
-};
+use components::{CreateMosiac, DatasetSelect, FileInput, Footer, OutputImage, ResizeSelect};
 
 mod img_utils;
 
 mod errors;
-mod set_img_loading;
 
 use yew::{function_component, html, Callback, Html, Properties};
 
@@ -58,14 +54,14 @@ fn App() -> Html {
             </div>
             <div class="time"></div>
             <div class="req_time"></div>
-            <div class="page">
-                <div class="content">
+            <div class="body">
+                <div class="output panel">
                     <OutputImage />
                     <p class="error"></p>
                     <a class="download hidden" download={"download.png"}>{"Download image"}</a>
                 </div>
 
-                <div class="footer">
+                <div class="control panel">
                     // content part of footer
                     <FileInput />
 
@@ -79,20 +75,7 @@ fn App() -> Html {
                     <CreateMosiac ..create_mosaic />
                 </div>
             </div>
-            // <div class="links">
-            //     <div>
-            //         {"Creator:"}
-            //         <a href="https://gitlab.com/Tomkolron">{"tomkolron"}</a>
-            //     </div>
-            //     <div>
-            //         {"Tools:"}
-            //         <a href="https://www.rust-lang.org/learn">{"rust"}</a>
-            //         {","}
-            //         <a href="https://yew.rs/">{"yew"}</a>
-            //         {","}
-            //         <a href="https://actix_web.rs/">{"actix"}</a>
-            //     </div>
-            // </div>
+            <Footer />
         </>
     }
 }
