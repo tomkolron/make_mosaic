@@ -9,7 +9,7 @@ pub fn output_image() -> Html {
         let img = Document::query_selector(&document, ".img")
             .unwrap()
             .unwrap();
-        let content = Document::query_selector(&document, ".content")
+        let mask = Document::query_selector(&document, ".mask")
             .unwrap()
             .unwrap();
         let body = Document::query_selector(&document, "body")
@@ -24,18 +24,22 @@ pub fn output_image() -> Html {
             {
                 match screen_size {
                     s if s.0 > s.1 => {
-                        content.set_class_name("content fullscreen h");
+                        mask.set_class_name("mask fullscreen h");
+                        img.set_class_name("img fullscreen h");
                     }
                     s if s.0 < s.1 => {
-                        content.set_class_name("content fullscreen v");
+                        mask.set_class_name("mask fullscreen v");
+                        img.set_class_name("img fullscreen v");
                     }
                     _ => {
-                        content.set_class_name("content fullscreen");
+                        mask.set_class_name("mask fullscreen");
+                        img.set_class_name("img fullscreen");
                     }
                 }
                 body.set_class_name("fullscreen");
             } else {
-                content.set_class_name("content");
+                mask.set_class_name("mask");
+                img.set_class_name("img");
                 body.set_class_name("");
             }
         }

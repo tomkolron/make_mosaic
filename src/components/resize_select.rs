@@ -1,7 +1,11 @@
-use crate::ResizeProps;
 use wasm_bindgen::JsCast;
 use web_sys::HtmlInputElement;
 use yew::prelude::*;
+
+#[derive(Properties, PartialEq)]
+pub struct ResizeProps {
+    pub resize_select: Callback<String>,
+}
 
 #[function_component(ResizeSelect)]
 pub fn resize_select(props: &ResizeProps) -> Html {

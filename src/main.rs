@@ -1,30 +1,16 @@
 use yew::prelude::*;
 
 mod components;
-use components::{CreateMosiac, DatasetSelect, FileInput, Footer, OutputImage, ResizeSelect};
+use components::{
+    ControlPanel, CreateMosiac, DatasetSelect, FileInput, Footer, Header, MosaicProps, OutputImage,
+    OutputPanel, ResizeSelect,
+};
 
 mod img_utils;
 
 mod errors;
 
-use yew::{function_component, html, Callback, Html, Properties};
-
-#[derive(Properties, PartialEq)]
-pub struct ResizeProps {
-    pub resize_select: Callback<String>,
-}
-
-#[derive(Properties, PartialEq)]
-pub struct DatasetProps {
-    pub dataset_select: Callback<String>,
-}
-
-#[derive(Properties, PartialEq)]
-pub struct MosaicProps {
-    pub resize_size: String,
-    pub dataset_name: String,
-    pub tile_size: u32,
-}
+use yew::{function_component, html, Callback, Html};
 
 #[function_component]
 fn App() -> Html {
@@ -48,20 +34,13 @@ fn App() -> Html {
 
     html! {
         <>
-            <div class="header">
-              <h1>{"Make mosaic"}</h1>
-              <p>{"create a beautiful mosaic with any image"}</p>
-            </div>
-            <div class="time"></div>
-            <div class="req_time"></div>
+            <Header />
             <div class="body">
-                <div class="output panel">
+                <OutputPanel>
                     <OutputImage />
-                    <p class="error"></p>
-                    <a class="download hidden" download={"download.png"}>{"Download image"}</a>
-                </div>
+                </OutputPanel>
 
-                <div class="control panel">
+                <ControlPanel>
                     // content part of footer
                     <FileInput />
 
@@ -73,7 +52,7 @@ fn App() -> Html {
 
                     // button to create the acutal mosaic
                     <CreateMosiac ..create_mosaic />
-                </div>
+                </ControlPanel>
             </div>
             <Footer />
         </>

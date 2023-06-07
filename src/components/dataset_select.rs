@@ -1,7 +1,11 @@
-use crate::DatasetProps;
 use wasm_bindgen::JsCast;
 use web_sys::HtmlInputElement;
 use yew::prelude::*;
+
+#[derive(Properties, PartialEq)]
+pub struct DatasetProps {
+    pub dataset_select: Callback<String>,
+}
 
 #[function_component(DatasetSelect)]
 pub fn dataset_select(props: &DatasetProps) -> Html {

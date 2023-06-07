@@ -27,7 +27,6 @@ body {
 }
 
 .header > h1 {
-  /* font-family: 'Climate crisis', cursive; */
   font-size: var(--title-font-size);
   color: var(--main-text-color);
   font-family: 'Ultra', serif;
@@ -79,12 +78,26 @@ body {
 }
 
 .links > div {
-  margin-top: 10px;
+  display: flex;
+}
+
+.links > div > a {
+  margin-top: 25px;
   font-size: var(--small-text-size);
   font-family: 'Poppins', sans-serif;
-  color: var(--main-text-color);
-  display: flex;
-  gap: 5px;
+  font-weight: bold;
+  color: #171321;
+  text-decoration: none;
+}
+
+.links > div > a:hover {
+  text-decoration: underline;
+}
+
+.gitlab_logo {
+  width: 80px;
+  height: 80px;
+  background: url("gitlab-logo.svg");
 }
 
 .img {
@@ -101,8 +114,12 @@ body {
   cursor: pointer;
 }
 
-.fullscreen > .mask {
-  position: absolute;
+body.fullscreen {
+  overflow: hidden;
+}
+
+.mask.fullscreen{
+  position: fixed;
   top: 0;
   left: 0;
   background: #000 !important;
@@ -111,12 +128,8 @@ body {
   opacity: 50%;
 }
 
-body.fullscreen {
-  overflow: hidden;
-}
-
-.fullscreen > .img {
-  position: absolute;
+.img.fullscreen {
+  position: fixed;
   top: 50%;
   left: 50%;
   border-radius: 0 !important;
@@ -124,11 +137,11 @@ body.fullscreen {
 }
 
 
-.h > .img {
+.img.h {
  height: 90vh !important; 
  width: 100vh !important; 
 }
-.v > .img {
+.img.v {
  width: 90vw !important; 
  height: 90vw !important; 
 }
@@ -222,12 +235,28 @@ p {
   text-align: center;
 }
 
+.output_container {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  width: 100%;
+}
+
 
 .error {
   font-size: var(--small-text-size);
   color: #8b1515;
   margin-top: 15px;
 }
+
+.time {
+  margin-top: 15px;
+  color: var(--main-text-color);
+  font-family: 'Poppins', sans-serif;
+  font-weight: bold;
+  font-size: var(--small-text-size);
+}
+
 
 .widget {
   display: grid;

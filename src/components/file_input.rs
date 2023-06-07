@@ -1,5 +1,4 @@
 use crate::errors::{remove_errors, specified_error};
-use gloo_console::log;
 use js_sys::Function;
 use wasm_bindgen::JsCast;
 use web_sys::{window, Document, FileReader, HtmlInputElement};

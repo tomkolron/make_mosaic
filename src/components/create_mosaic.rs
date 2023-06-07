@@ -1,6 +1,5 @@
 use crate::components::set_img_loading;
 use crate::img_utils::{base64_to_img, get_wanted_color, img_to_base64, resize_img};
-use crate::MosaicProps;
 use image::{imageops, DynamicImage, GenericImageView, RgbImage};
 use reqwasm::http::{Method, Request};
 use yew::prelude::*;
@@ -10,6 +9,13 @@ use crate::errors::{specified_error, unkown_error};
 use chrono::offset::Local;
 use hex::decode;
 use web_sys::{window, Document, Window};
+
+#[derive(Properties, PartialEq)]
+pub struct MosaicProps {
+    pub resize_size: String,
+    pub dataset_name: String,
+    pub tile_size: u32,
+}
 
 #[function_component(CreateMosiac)]
 pub fn create_mosaic(props: &MosaicProps) -> Html {
@@ -155,10 +161,7 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
 
                 output_img_div.set_class_name("img");
 
-                let time = format!(
-                    "Create time: {}",
-                    (Local::now() - start_time).num_milliseconds()
-                );
+                let time: f32 = (Local::now() - start_time).num_milliseconds() as f32 / 1000.;
 
                 download_button.set_class_name("download");
 
@@ -167,7 +170,7 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
                 Document::query_selector(&document, ".time")
                     .unwrap()
                     .unwrap()
-                    .set_inner_html(&time);
+                    .set_inner_html(&format!("took: {}s", &time));
 
                 Document::query_selector(&document, ".img")
                     .unwrap()
