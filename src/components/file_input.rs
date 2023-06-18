@@ -6,7 +6,7 @@ use yew::prelude::*;
 
 #[function_component(FileInput)]
 pub fn file_input() -> Html {
-    let handle_file_input = Callback::from(move |event: Event| {
+    let handle_file_input = Callback::from(|event: Event| {
         let value = event
             .target()
             .unwrap()
@@ -22,7 +22,6 @@ pub fn file_input() -> Html {
         let input_file = Document::query_selector(&document, ".file_upload")
             .unwrap()
             .unwrap();
-
         let file_name = value.name();
         let file_vec = file_name.split('.').collect::<Vec<&str>>();
 
