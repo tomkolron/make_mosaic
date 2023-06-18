@@ -1,4 +1,5 @@
 use base64_light::*;
+use image::Rgb;
 use image::{
     imageops::FilterType, DynamicImage, EncodableLayout, GenericImageView, ImageOutputFormat,
 };
@@ -45,11 +46,7 @@ pub fn img_to_base64(img: DynamicImage) -> String {
 }
 
 pub fn base64_to_img(base64_img: &str) -> Option<DynamicImage> {
-    let base64_bytes = base64_img
-        .replace("data:image/png;base64,", "")
-        .replace("data:image/jpeg;base64,", "");
-
-    let bytes = base64_decode(&base64_bytes);
+    let bytes = base64_decode(base64_img);
 
     let output_img = image::load_from_memory(bytes.as_bytes()).ok();
 
@@ -57,7 +54,7 @@ pub fn base64_to_img(base64_img: &str) -> Option<DynamicImage> {
 }
 
 // Takes a Rgba color and a vector of colors and returns the closest color to the to the single Rgba value
-pub fn get_wanted_color(wanted_color: [u8; 3], colors: &[[u8; 3]]) -> usize {
+pub fn get_wanted_color(wanted_color: &Rgb<u8>, colors: &[[u8; 3]]) -> usize {
     let mut min_distance = (0, 0);
 
     for (i, color) in colors.iter().enumerate() {
@@ -65,7 +62,7 @@ pub fn get_wanted_color(wanted_color: [u8; 3], colors: &[[u8; 3]]) -> usize {
             + (wanted_color[1] as i32 - color[1] as i32).pow(2)
             + (wanted_color[2] as i32 - color[2] as i32).pow(2);
 
-        if min_distance.0 > distance || i == 0 {
+        if i == 0 || min_distance.0 > distance {
             min_distance = (distance, i);
         }
     }
