@@ -1,6 +1,4 @@
 /target
 /dist
-/imgs
-/test_imgs
+/datasets
 Cargo.lock
-ads.txt
