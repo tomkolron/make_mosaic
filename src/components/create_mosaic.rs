@@ -6,7 +6,7 @@ use std::collections::hash_map::Entry;
 use std::collections::HashMap;
 use yew::prelude::*;
 
-use crate::errors::{specified_error, unkown_error};
+use crate::errors::{remove_errors, specified_error, unkown_error};
 
 use chrono::offset::Local;
 use hex::decode;
@@ -28,18 +28,15 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
     let create_mosaic = Callback::from(move |_| {
         let dataset_name = dataset_name.clone();
         let resize_size = resize_size.clone();
+
         wasm_bindgen_futures::spawn_local(async move {
             let start_time = Local::now();
             let window: Window = window().unwrap();
-            let tile_size = tile_size;
             let document = window.document().unwrap();
 
             set_img_loading(&document, true);
 
-            Document::query_selector(&document, ".error")
-                .unwrap()
-                .unwrap()
-                .set_inner_html("");
+            remove_errors(&document);
 
             let input_img = Document::query_selector(&document, ".base64_decoder")
                 .unwrap()
@@ -50,10 +47,6 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
 
             if input_img.is_empty() {
                 return specified_error(&document, String::from("First upload a valid image"));
-            }
-
-            if dataset_name.is_empty() {
-                return specified_error(&document, String::from("Please select tile images first"));
             }
 
             let output_img_div = Document::query_selector(&document, ".img")
@@ -128,8 +121,6 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
                     };
                 }
             }
-
-            // let time: f32 = (Local::now() - start_time).num_milliseconds() as f32 / 1000.;
 
             // convert mosiac into dynamic image
             let new_image_dynamic: DynamicImage = new_image.try_into().unwrap();
