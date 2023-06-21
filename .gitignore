@@ -1,4 +1,5 @@
 /target
 /dist
 /datasets
+/www
 Cargo.lock
