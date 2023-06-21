@@ -39,8 +39,11 @@ pub fn resize_img(mut img: DynamicImage, output_size: (u32, u32)) -> DynamicImag
 
 pub fn img_to_base64(img: DynamicImage) -> String {
     let mut img_bytes: Vec<u8> = Vec::new();
-    img.write_to(&mut Cursor::new(&mut img_bytes), ImageOutputFormat::Png)
-        .unwrap();
+    img.write_to(
+        &mut Cursor::new(&mut img_bytes),
+        ImageOutputFormat::Jpeg(100),
+    )
+    .unwrap();
     let res_base64 = base64_encode_bytes(&img_bytes);
     format!("data:image/png;base64,{}", res_base64)
 }
