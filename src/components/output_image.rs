@@ -25,21 +25,21 @@ pub fn output_image() -> Html {
                 match screen_size {
                     s if s.0 > s.1 => {
                         mask.set_class_name("mask fullscreen h");
-                        img.set_class_name("img fullscreen h");
+                        img.set_class_name("img loaded fullscreen h");
                     }
                     s if s.0 < s.1 => {
                         mask.set_class_name("mask fullscreen v");
-                        img.set_class_name("img fullscreen v");
+                        img.set_class_name("img loaded fullscreen v");
                     }
                     _ => {
                         mask.set_class_name("mask fullscreen");
-                        img.set_class_name("img fullscreen");
+                        img.set_class_name("img loaded fullscreen");
                     }
                 }
                 body.set_class_name("fullscreen");
             } else {
                 mask.set_class_name("mask");
-                img.set_class_name("img");
+                img.set_class_name("img loaded");
                 body.set_class_name("");
             }
         }
