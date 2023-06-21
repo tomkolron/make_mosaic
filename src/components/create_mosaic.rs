@@ -95,7 +95,6 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
             let mut cached_imgs: HashMap<&Rgb<u8>, image::ImageBuffer<Rgb<u8>, Vec<u8>>> =
                 HashMap::new();
 
-            // let start_time = Local::now();
             // actual mosaic loop
             for y in 0..resize_size_int {
                 for x in 0..resize_size_int {
@@ -122,11 +121,8 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
                 }
             }
 
-            // convert mosiac into dynamic image
-            let new_image_dynamic: DynamicImage = new_image.try_into().unwrap();
-
             // convert the dynamic image into base64
-            let new_image_base64 = img_to_base64(new_image_dynamic);
+            let new_image_base64 = img_to_base64(new_image);
 
             // set image div background to the mosaic's base64
             output_img_div

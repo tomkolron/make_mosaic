@@ -1,8 +1,8 @@
 use base64_light::*;
-use image::Rgb;
 use image::{
     imageops::FilterType, DynamicImage, EncodableLayout, GenericImageView, ImageOutputFormat,
 };
+use image::{ImageBuffer, Rgb};
 use std::io::Cursor;
 
 // Takes and image and a 2 u32 vector and returns a base64 string of the resized image
@@ -37,7 +37,7 @@ pub fn resize_img(mut img: DynamicImage, output_size: (u32, u32)) -> DynamicImag
     img
 }
 
-pub fn img_to_base64(img: DynamicImage) -> String {
+pub fn img_to_base64(img: ImageBuffer<Rgb<u8>, Vec<u8>>) -> String {
     let mut img_bytes: Vec<u8> = Vec::new();
     img.write_to(
         &mut Cursor::new(&mut img_bytes),
