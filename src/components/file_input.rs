@@ -16,42 +16,40 @@ pub fn file_input() -> Html {
             .get(0)
             .unwrap();
 
+        gloo_console::log!(value.type_());
+
         let window = window().unwrap();
         let document = window.document().unwrap();
+        remove_errors(&document);
 
         let input_file = Document::query_selector(&document, ".file_upload")
             .unwrap()
             .unwrap();
-        let file_name = value.name();
-        let file_vec = file_name.split('.').collect::<Vec<&str>>();
 
         input_file.set_inner_html(&value.name());
-        if file_vec[file_vec.len() - 1] != "jpg"
-            && file_vec[file_vec.len() - 1] != "png"
-            && file_vec[file_vec.len() - 1] != "jpeg"
-        {
-            Document::query_selector(&document, ".base64_decoder")
-                .unwrap()
-                .unwrap()
-                .set_inner_html("");
 
-            return specified_error(
-                &document,
-                String::from("File type not supported use .png, .jpg or .jpeg"),
-            );
-        } else {
-            remove_errors(&document);
-        }
+        let file_name = match value.type_().as_str() {
+            "image/jpeg" => value.name().replace("jpeg", "").replace("jpg", ""),
+            "image/png" => value.name().replace("png", ""),
+            _ => {
+                Document::query_selector(&document, ".base64_decoder")
+                    .unwrap()
+                    .unwrap()
+                    .set_inner_html("");
+
+                return specified_error(
+                    &document,
+                    String::from("File type not supported use .png, .jpg or .jpeg"),
+                );
+            }
+        };
 
         let download_button = Document::query_selector(&document, ".download")
             .unwrap()
             .unwrap();
 
-        let name = file_vec[0];
-        let extention = file_vec[1];
-
         download_button
-            .set_attribute("download", &format!("{}_mosaic.{}", name, extention))
+            .set_attribute("download", &format!("{}-mosaic.jpg", file_name))
             .unwrap();
 
         let reader = FileReader::new().unwrap();
