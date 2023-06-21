@@ -13,7 +13,7 @@ use yew::{function_component, html, Callback, Html};
 
 #[function_component]
 fn App() -> Html {
-    let dataset_name = use_state(|| String::from(""));
+    let dataset_name = use_state(|| String::from("emojis"));
     let dataset_name_clone = dataset_name.clone();
 
     let resize_size = use_state(|| String::from("128"));
