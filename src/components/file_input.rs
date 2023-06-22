@@ -16,8 +16,6 @@ pub fn file_input() -> Html {
             .get(0)
             .unwrap();
 
-        gloo_console::log!(value.type_());
-
         let window = window().unwrap();
         let document = window.document().unwrap();
         remove_errors(&document);
