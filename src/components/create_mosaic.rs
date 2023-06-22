@@ -86,8 +86,7 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
 
             // resize image
             let resize_size_int: u32 = resize_size.parse().unwrap();
-            let input_img_resized =
-                resize_img(input_img, (resize_size_int, resize_size_int)).to_rgb8();
+            let input_img_resized = resize_img(input_img, resize_size_int);
 
             // create empty image for mosaic
             let mut output_image =
