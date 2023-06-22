@@ -97,7 +97,7 @@ body {
 .gitlab_logo {
   width: 80px;
   height: 80px;
-  background: url("gitlab-logo.svg");
+  background: url("assets/gitlab-logo.svg");
 }
 
 .img {
