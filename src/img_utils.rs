@@ -6,35 +6,35 @@ use image::{ImageBuffer, Rgb};
 use std::io::Cursor;
 
 // Takes and image and a 2 u32 vector and returns a base64 string of the resized image
-pub fn resize_img(mut img: DynamicImage, output_size: (u32, u32)) -> DynamicImage {
-    let mut resize_size: (u32, u32) = output_size;
+pub fn resize_img(img: DynamicImage, output_size: u32) -> ImageBuffer<image::Rgb<u8>, Vec<u8>> {
+    let mut resize_size = (output_size, output_size);
 
     if img.dimensions().0 > img.dimensions().1 {
-        resize_size.0 = img.dimensions().0 - (img.dimensions().1 - output_size.0);
+        resize_size.0 = img.dimensions().0 - (img.dimensions().1 - output_size);
     } else {
-        resize_size.1 = img.dimensions().1 - (img.dimensions().0 - output_size.1);
+        resize_size.1 = img.dimensions().1 - (img.dimensions().0 - output_size);
     }
 
     let (crop_size, resize_size) = match img.dimensions() {
         d if d.0 > d.1 => (
             // crop size
-            (output_size.0 / 4, 0),
+            (output_size / 4, 0),
             // resize size
-            (d.0 - (d.1 - output_size.0), output_size.1),
+            (d.0 - (d.1 - output_size), output_size),
         ),
         d if d.0 < d.1 => (
             // crop size
-            (0, output_size.1 / 4),
+            (0, output_size / 4),
             // resize size
-            (output_size.1, d.1 - (d.0 - output_size.0)),
+            (output_size, d.1 - (d.0 - output_size)),
         ),
-        _ => ((0, 0), output_size),
+        _ => ((0, 0), (output_size, output_size)),
     };
 
-    img = img
+    let img = img
         .resize(resize_size.0, resize_size.1, FilterType::Nearest)
-        .crop_imm(crop_size.0, crop_size.1, output_size.0, output_size.1);
-    img
+        .crop_imm(crop_size.0, crop_size.1, output_size, output_size);
+    img.to_rgb8()
 }
 
 pub fn img_to_base64(img: ImageBuffer<Rgb<u8>, Vec<u8>>) -> String {
