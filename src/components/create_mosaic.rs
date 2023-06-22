@@ -95,30 +95,28 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
             let mut cached_imgs: HashMap<&Rgb<u8>, image::ImageBuffer<Rgb<u8>, Vec<u8>>> =
                 HashMap::new();
 
-            // actual mosaic loop
-            for y in 0..resize_size_int {
-                for x in 0..resize_size_int {
-                    let tile_x = (x * tile_size) as i64;
-                    let tile_y = (y * tile_size) as i64;
+            // mosaic loop
+            for (x, y, pixel) in input_img_resized.enumerate_pixels() {
+                let tile_x = (x * tile_size) as i64;
+                let tile_y = (y * tile_size) as i64;
 
-                    let pixel = input_img_resized.get_pixel(x, y);
-                    match cached_imgs.entry(pixel) {
-                        Entry::Occupied(e) => {
-                            imageops::overlay(&mut output_image, e.get(), tile_x, tile_y);
-                        }
-                        Entry::Vacant(_) => {
-                            let img_index = get_wanted_color(pixel, &dataset_colors);
+                // let pixel = input_img_resized.get_pixel(x, y);
+                match cached_imgs.entry(pixel) {
+                    Entry::Occupied(e) => {
+                        imageops::overlay(&mut output_image, e.get(), tile_x, tile_y);
+                    }
+                    Entry::Vacant(_) => {
+                        let img_index = get_wanted_color(pixel, &dataset_colors);
 
-                            let tile_img = match base64_to_img(dataset_imgs[img_index]) {
-                                Some(img) => img.to_rgb8(),
+                        let tile_img = match base64_to_img(dataset_imgs[img_index]) {
+                            Some(img) => img.to_rgb8(),
 
-                                None => return unkown_error(document),
-                            };
-                            imageops::overlay(&mut output_image, &tile_img, tile_x, tile_y);
-                            cached_imgs.insert(pixel, tile_img);
-                        }
-                    };
-                }
+                            None => return unkown_error(document),
+                        };
+                        imageops::overlay(&mut output_image, &tile_img, tile_x, tile_y);
+                        cached_imgs.insert(pixel, tile_img);
+                    }
+                };
             }
 
             // convert the dynamic image into base64
