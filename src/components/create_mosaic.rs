@@ -69,8 +69,9 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
             let mut dataset_imgs: Vec<&str> = Vec::new();
 
             for line in dataset.split('\n') {
-                let img = line.split('|').collect::<Vec<&str>>()[1];
-                let hex = line.split('|').collect::<Vec<&str>>()[0];
+                let line_split = line.split('|').collect::<Vec<&str>>();
+                let img = line_split[1];
+                let hex = line_split[0];
                 let rgb = decode(hex).unwrap();
                 let color: [u8; 3] = [rgb[0], rgb[1], rgb[2]];
                 dataset_colors.push(color);
@@ -89,7 +90,7 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
                 resize_img(input_img, (resize_size_int, resize_size_int)).to_rgb8();
 
             // create empty image for mosaic
-            let mut new_image =
+            let mut output_image =
                 RgbImage::new(resize_size_int * tile_size, resize_size_int * tile_size);
 
             let mut cached_imgs: HashMap<&Rgb<u8>, image::ImageBuffer<Rgb<u8>, Vec<u8>>> =
@@ -104,7 +105,7 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
                     let pixel = input_img_resized.get_pixel(x, y);
                     match cached_imgs.entry(pixel) {
                         Entry::Occupied(e) => {
-                            imageops::overlay(&mut new_image, e.get(), tile_x, tile_y);
+                            imageops::overlay(&mut output_image, e.get(), tile_x, tile_y);
                         }
                         Entry::Vacant(_) => {
                             let img_index = get_wanted_color(pixel, &dataset_colors);
@@ -114,7 +115,7 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
 
                                 None => return unkown_error(document),
                             };
-                            imageops::overlay(&mut new_image, &tile_img, tile_x, tile_y);
+                            imageops::overlay(&mut output_image, &tile_img, tile_x, tile_y);
                             cached_imgs.insert(pixel, tile_img);
                         }
                     };
@@ -122,13 +123,13 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
             }
 
             // convert the dynamic image into base64
-            let new_image_base64 = img_to_base64(new_image);
+            let output_image_base64 = img_to_base64(output_image);
 
             // set image div background to the mosaic's base64
             output_img_div
                 .set_attribute(
                     "style",
-                    &format!("background-image: url({})", new_image_base64),
+                    &format!("background-image: url({})", output_image_base64),
                 )
                 .unwrap();
 
@@ -137,13 +138,13 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
                 .unwrap();
 
             download_button
-                .set_attribute("href", &new_image_base64)
+                .set_attribute("href", &output_image_base64)
                 .unwrap();
 
             output_img_div
                 .set_attribute(
                     "style",
-                    &format!("background-image: url({})", new_image_base64),
+                    &format!("background-image: url({})", output_image_base64),
                 )
                 .unwrap();
 
