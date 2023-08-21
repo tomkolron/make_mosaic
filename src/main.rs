@@ -11,8 +11,17 @@ mod img_utils;
 mod errors;
 use yew::{function_component, html, Callback, Html};
 
+#[derive(PartialEq, Eq)]
+pub enum Page {
+    Create,
+    Gallery,
+}
+
 #[function_component]
 fn App() -> Html {
+    let current_page = use_state(|| Page::Create);
+    let current_page_clone = current_page.clone();
+
     let dataset_name = use_state(|| String::from("emojis"));
     let dataset_name_clone = dataset_name.clone();
 
@@ -26,6 +35,13 @@ fn App() -> Html {
     });
 
     let resize_select = Callback::from(move |value: String| resize_size.set(value));
+    let switch_page = Callback::from(move |_| {
+        if *current_page == Page::Create {
+            current_page.set(Page::Gallery);
+        } else {
+            current_page.set(Page::Create);
+        }
+    });
 
     let create_mosaic = MosaicProps {
         resize_size: resize_size_clone.to_string(),
@@ -35,8 +51,9 @@ fn App() -> Html {
 
     html! {
         <>
-            <Header />
+            <Header {switch_page}/>
             <div class="body">
+        if *current_page_clone == Page::Create {
                 <OutputPanel>
                     <OutputImage />
                 </OutputPanel>
@@ -54,6 +71,9 @@ fn App() -> Html {
                     // button to create the acutal mosaic
                     <CreateMosiac ..create_mosaic />
                 </ControlPanel>
+        } else if *current_page_clone == Page::Gallery {
+            <div> {"gallery"} </div>
+        }
             </div>
             <Footer />
         </>
