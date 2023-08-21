@@ -7,6 +7,7 @@ mod header;
 mod output_image;
 mod output_panel;
 mod resize_select;
+mod switch_page;
 
 pub use control_panel::ControlPanel;
 pub use create_mosaic::{CreateMosiac, MosaicProps};
@@ -17,3 +18,4 @@ pub use header::Header;
 pub use output_image::{set_img_loading, OutputImage};
 pub use output_panel::OutputPanel;
 pub use resize_select::ResizeSelect;
+pub use switch_page::SwitchPage;

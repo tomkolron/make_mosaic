@@ -26,7 +26,22 @@ body {
   flex-direction: column;
 }
 
-.header > h1 {
+.header > .top_row {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.header .switch_page {
+  font-family: 'Poppins', sans-serif;
+  color: var(--main-text-color);
+  font-size: var(--large-text-size);
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.header h1 {
   font-size: var(--title-font-size);
   color: var(--main-text-color);
   font-family: 'Ultra', serif;
@@ -36,7 +51,7 @@ body {
   margin-bottom: 10px;
 }
 
-.header > p {
+.header p {
   font-family: 'Poppins', sans-serif;
   color: var(--main-text-color);
   font-size: var(--large-text-size);
