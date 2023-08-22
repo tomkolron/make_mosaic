@@ -30,7 +30,7 @@ body {
   display: flex;
   align-items: center;
   flex-direction: row;
-  justify-content: space-between;
+  justify-content: flex-start;
 }
 
 .header .switch_page {
@@ -49,6 +49,11 @@ body {
   letter-spacing: 3px;
   text-align: center;
   margin-bottom: 10px;
+  margin-top: 0;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
 }
 
 .header p {
@@ -288,12 +293,12 @@ p {
 }
 
 @media (min-width: 769px) {
-  .header > h1 {
-    font-size: 60px;
+  .header  h1 {
+    font-size: 50px;
   }
 
-  .header > p {
-    font-size: 36px;
+  .header  p {
+    font-size: 30px;
   }
 
 
