@@ -65,8 +65,8 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
                 }
             };
 
-            let mut dataset_colors: Vec<[u8; 3]> = Vec::new();
-            let mut dataset_imgs: Vec<&str> = Vec::new();
+            let mut dataset_colors: Vec<[u8; 3]> = Vec::with_capacity(dataset.split('\n').count());
+            let mut dataset_imgs: Vec<&str> = Vec::with_capacity(dataset.split('\n').count());
 
             for line in dataset.split('\n') {
                 let line_split = line.split('|').collect::<Vec<&str>>();
