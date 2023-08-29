@@ -1,4 +1,4 @@
-use crate::components::set_img_loading;
+use crate::components::create_components::set_img_loading;
 use crate::img_utils::{base64_to_img, get_wanted_color, img_to_base64, resize_img};
 use image::{imageops, DynamicImage, Rgb, RgbImage};
 use reqwasm::http::{Method, Request};

@@ -1,4 +1,5 @@
-use crate::components::{Footer, Gallery, Header};
+use crate::components::gallery_components::*;
+use crate::components::*;
 use yew::prelude::*;
 
 #[function_component(GalleryPage)]

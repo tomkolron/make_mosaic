@@ -1,17 +1,15 @@
 use crate::Page;
-use gloo_console::log;
 use web_sys::window;
 use yew::prelude::*;
-use yew_router::{navigator, prelude::*};
 
 #[function_component(Header)]
 pub fn header() -> Html {
     let current_page = match window().unwrap().location().pathname() {
         Ok(location) => {
-            if location == "/" {
-                Page::Create
-            } else {
+            if location == "/gallery" {
                 Page::Gallery
+            } else {
+                Page::Create
             }
         }
         Err(_) => Page::Create,
@@ -20,10 +18,10 @@ pub fn header() -> Html {
     html! {
         <div class="header">
             <div class="top_row">
-                if current_page == Page::Create {
-                    <a class="switch_page" href="/gallery" >{"Gallery"}</a>
-                } else {
+                if current_page == Page::Gallery {
                     <a class="switch_page" href="/" >{"Create"}</a>
+                } else {
+                    <a class="switch_page" href="/gallery" >{"Gallery"}</a>
                 }
                 <h1>{"Make mosaic"}</h1>
             </div>

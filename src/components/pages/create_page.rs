@@ -1,8 +1,5 @@
-use crate::components::{
-    ControlPanel, CreateMosiac, DatasetSelect, FileInput, Footer, Header, MosaicProps, OutputImage,
-    OutputPanel, ResizeSelect,
-};
-use crate::Page;
+use crate::components::create_components::*;
+use crate::components::*;
 use yew::prelude::*;
 
 #[function_component(CreatePage)]
