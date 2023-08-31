@@ -6,4 +6,4 @@ mod pages;
 
 pub use footer::Footer;
 pub use header::Header;
-pub use pages::{CreatePage, GalleryPage};
+pub use pages::*;

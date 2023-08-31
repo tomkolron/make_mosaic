@@ -2,4 +2,5 @@
 /dist
 /datasets
 /www
+/assets
 Cargo.lock

@@ -1,12 +1,19 @@
 use yew_router::prelude::*;
 
 mod components;
-use components::{CreatePage, GalleryPage};
+use components::{CreatePage, GalleryPage, GalleryPageProps};
 
 mod img_utils;
 
 mod errors;
 use yew::{function_component, html, Html};
+
+#[derive(PartialEq, Clone)]
+pub struct Image {
+    pub id: usize,
+    pub path: String,
+    pub title: String,
+}
 
 #[derive(PartialEq, Eq, Debug)]
 pub enum Page {
@@ -20,13 +27,23 @@ enum Route {
     Create,
     #[at("/gallery")]
     Gallery,
+    #[at("/gallery/:id")]
+    GalleryPage { id: String },
 }
+
 fn switch(routes: Route) -> Html {
     match routes {
         Route::Create => html! { <CreatePage/> },
         Route::Gallery => html! { <GalleryPage/> },
+        Route::GalleryPage { id } => {
+            let id = GalleryPageProps { id: Some(id) };
+            html! {
+                <GalleryPage ..id />
+            }
+        }
     }
 }
+
 #[function_component]
 fn App() -> Html {
     html! {

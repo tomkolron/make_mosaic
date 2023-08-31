@@ -1,13 +1,42 @@
-use crate::components::gallery_components::*;
+use crate::components::gallery_components::{Gallery, GalleryProps, SingleImage, SingleImageProps};
 use crate::components::*;
+use crate::Image;
 use yew::prelude::*;
 
+#[derive(Properties, PartialEq)]
+pub struct GalleryPageProps {
+    pub id: Option<String>,
+}
+
 #[function_component(GalleryPage)]
-pub fn gallery_page() -> Html {
+pub fn gallery_page(props: &GalleryPageProps) -> Html {
+    let images = vec![
+        Image {
+            id: 0,
+            path: "0.jpg".to_string(),
+            title: "Cute Dog".to_string(),
+        },
+        Image {
+            id: 1,
+            path: "1.jpg".to_string(),
+            title: "Ginger Cat".to_string(),
+        },
+        Image {
+            id: 2,
+            path: "2.jpg".to_string(),
+            title: "Birds".to_string(),
+        },
+    ];
+
+    let id = props.id.clone();
     html! {
     <>
     <Header/>
-    <Gallery/>
+    if id.is_none() {
+        <Gallery ..GalleryProps { images } />
+    }else {
+        <SingleImage ..SingleImageProps{ images, id: id.unwrap() }/>
+    }
     <Footer/>
     </>
     }

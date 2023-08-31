@@ -6,7 +6,7 @@ use yew::prelude::*;
 pub fn header() -> Html {
     let current_page = match window().unwrap().location().pathname() {
         Ok(location) => {
-            if location == "/gallery" {
+            if location.contains("/gallery") {
                 Page::Gallery
             } else {
                 Page::Create
