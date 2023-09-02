@@ -21,29 +21,37 @@ pub fn single_image(props: &SingleImageProps) -> Html {
     let fullscreen_handle = Callback::from(move |_| {
         let window: Window = window().unwrap();
         let document = window.document().unwrap();
+        let img = Document::query_selector(&document, ".img.large")
+            .unwrap()
+            .unwrap();
+        let mask = Document::query_selector(&document, ".mask")
+            .unwrap()
+            .unwrap();
 
+        let body = Document::query_selector(&document, "body")
+            .unwrap()
+            .unwrap();
+
+        let screen_size = (body.client_width(), body.client_height());
         if !*is_fullscreen {
-            Document::query_selector(&document, ".img.large")
-                .unwrap()
-                .unwrap()
-                .set_class_name("img large fullscreen");
-
-            Document::query_selector(&document, ".mask")
-                .unwrap()
-                .unwrap()
-                .set_class_name("mask fullscreen");
-
+            match screen_size {
+                s if s.0 > s.1 => {
+                    mask.set_class_name("mask fullscreen h");
+                    img.set_class_name("img large fullscreen h");
+                }
+                s if s.0 < s.1 => {
+                    mask.set_class_name("mask fullscreen v");
+                    img.set_class_name("img large fullscreen v");
+                }
+                _ => {
+                    mask.set_class_name("mask fullscreen");
+                    img.set_class_name("img large fullscreen");
+                }
+            };
             is_fullscreen.set(true);
         } else {
-            Document::query_selector(&document, ".img.large")
-                .unwrap()
-                .unwrap()
-                .set_class_name("img large");
-
-            Document::query_selector(&document, ".mask")
-                .unwrap()
-                .unwrap()
-                .set_class_name("mask");
+            img.set_class_name("img large");
+            mask.set_class_name("mask");
 
             is_fullscreen.set(false);
         }

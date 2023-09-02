@@ -15,14 +15,8 @@ pub struct Image {
     pub title: String,
 }
 
-#[derive(PartialEq, Eq, Debug)]
-pub enum Page {
-    Create,
-    Gallery,
-}
-
 #[derive(Clone, Routable, PartialEq, Debug)]
-enum Route {
+pub enum Route {
     #[at("/")]
     Create,
     #[at("/gallery")]

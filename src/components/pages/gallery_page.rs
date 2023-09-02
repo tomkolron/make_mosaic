@@ -26,6 +26,16 @@ pub fn gallery_page(props: &GalleryPageProps) -> Html {
             path: "2.jpg".to_string(),
             title: "Birds".to_string(),
         },
+        Image {
+            id: 3,
+            path: "3.jpg".to_string(),
+            title: "Ginger cat small".to_string(),
+        },
+        Image {
+            id: 4,
+            path: "4.jpg".to_string(),
+            title: "Birds small".to_string(),
+        },
     ];
 
     let id = props.id.clone();

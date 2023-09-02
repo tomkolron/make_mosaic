@@ -1,4 +1,4 @@
-use crate::Page;
+use crate::Route;
 use web_sys::window;
 use yew::prelude::*;
 
@@ -6,19 +6,19 @@ use yew::prelude::*;
 pub fn header() -> Html {
     let current_page = match window().unwrap().location().pathname() {
         Ok(location) => {
-            if location.contains("/gallery") {
-                Page::Gallery
+            if location == "/gallery" {
+                Route::Gallery
             } else {
-                Page::Create
+                Route::Create
             }
         }
-        Err(_) => Page::Create,
+        Err(_) => Route::Create,
     };
 
     html! {
         <div class="header">
             <div class="top_row">
-                if current_page == Page::Gallery {
+                if current_page == Route::Gallery {
                     <a class="switch_page" href="/" >{"Create"}</a>
                 } else {
                     <a class="switch_page" href="/gallery" >{"Gallery"}</a>
