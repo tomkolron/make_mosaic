@@ -12,6 +12,15 @@ pub struct SingleImageProps {
 #[function_component(SingleImage)]
 pub fn single_image(props: &SingleImageProps) -> Html {
     let images = props.images.clone();
+    let image = match images.len() {
+        0 => None,
+        _ => Some(
+            images
+                .iter()
+                .filter(|img| img.id.to_string() == props.id)
+                .collect::<Vec<&Image>>()[0],
+        ),
+    };
 
     let is_fullscreen = use_state(|| false);
 
@@ -56,7 +65,7 @@ pub fn single_image(props: &SingleImageProps) -> Html {
 
     html! {
     <div class="body">
-    if images.is_empty() {
+    if image.is_none() {
         <div class="img_container">
             <div class="img large loading">
             </div>
@@ -64,9 +73,9 @@ pub fn single_image(props: &SingleImageProps) -> Html {
     }else {
         <div class="img_container">
             <div class="mask"></div>
-            <div style={format!("background: url(/assets/gallery/{})", images[0].path)} class="img large" onclick={fullscreen_handle}>
+            <div style={format!("background: url(/assets/gallery/{})", image.unwrap().path)} class="img large" onclick={fullscreen_handle}>
             </div>
-            <p class="title">{images[0].title.to_owned()}</p>
+            <p class="title">{image.unwrap().title.to_owned()}</p>
         </div>
     }
     </div>
