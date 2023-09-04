@@ -1,4 +1,5 @@
 use crate::Image;
+use gloo_console::log;
 use web_sys::{window, Document, Window};
 use yew::prelude::*;
 
@@ -11,10 +12,6 @@ pub struct SingleImageProps {
 #[function_component(SingleImage)]
 pub fn single_image(props: &SingleImageProps) -> Html {
     let images = props.images.clone();
-    let image = images
-        .iter()
-        .filter(|img| img.id.to_string() == props.id)
-        .collect::<Vec<&Image>>();
 
     let is_fullscreen = use_state(|| false);
 
@@ -59,12 +56,19 @@ pub fn single_image(props: &SingleImageProps) -> Html {
 
     html! {
     <div class="body">
-    <div class="img_container">
-        <div class="mask"></div>
-        <div style={format!("background: url(/assets/gallery/{})", image[0].path)} class="img large" onclick={fullscreen_handle}>
+    if images.is_empty() {
+        <div class="img_container">
+            <div class="img large loading">
+            </div>
         </div>
-        <p class="title">{image[0].title.to_owned()}</p>
-    </div>
+    }else {
+        <div class="img_container">
+            <div class="mask"></div>
+            <div style={format!("background: url(/assets/gallery/{})", images[0].path)} class="img large" onclick={fullscreen_handle}>
+            </div>
+            <p class="title">{images[0].title.to_owned()}</p>
+        </div>
+    }
     </div>
     }
 }

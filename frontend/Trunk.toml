@@ -6,6 +6,9 @@ port = 8080
 # Open a browser tab once the initial build is complete.
 open = false
 
+[[proxy]]
+backend = "http://localhost:8000/api"
+
 [build]
 # The index HTML file to drive the bundling process.
 target = "index.html"

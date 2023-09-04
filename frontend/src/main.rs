@@ -6,13 +6,15 @@ use components::{CreatePage, GalleryPage, GalleryPageProps};
 mod img_utils;
 
 mod errors;
+use serde::{Deserialize, Serialize};
 use yew::{function_component, html, Html};
 
-#[derive(PartialEq, Clone)]
+#[derive(PartialEq, Clone, Deserialize, Debug)]
 pub struct Image {
     pub id: usize,
     pub path: String,
     pub title: String,
+    pub likes: usize,
 }
 
 #[derive(Clone, Routable, PartialEq, Debug)]

@@ -1,0 +1,9 @@
+/frontend/target
+/frontend/dist
+/frontend/datasets
+/frontend/www
+/frontend/assets
+/frontend/Cargo.lock
+
+/backend/target
+/backend/Cargo.lock
