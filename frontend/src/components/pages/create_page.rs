@@ -1,11 +1,39 @@
 use crate::components::create_components::*;
 use crate::components::*;
+// use reqwasm::http::{Method, Request};
 use yew::prelude::*;
+
+// struct DatasetImage {
+//     color: [u8; 3],
+//     img: String,
+// }
 
 #[function_component(CreatePage)]
 pub fn create_page() -> Html {
     let dataset_name = use_state(|| String::from("emojis"));
     let dataset_name_clone = dataset_name.clone();
+
+    // let dataset = use_state(|| String::from(""));
+    // {
+    //     let dataset = dataset.clone();
+    //     use_effect_with_deps(
+    //         move |_| {
+    //             let dataset = dataset.clone();
+    //             wasm_bindgen_futures::spawn_local(async move {
+    //                 let data = Request::new(&format!("/datasets/{}.txt", *dataset_name_clone))
+    //                     .method(Method::GET)
+    //                     .send()
+    //                     .await
+    //                     .unwrap()
+    //                     .text()
+    //                     .await
+    //                     .unwrap();
+    //                 dataset.set(data);
+    //             });
+    //         },
+    //         (),
+    //     )
+    // }
 
     let resize_size = use_state(|| String::from("128"));
     let resize_size_clone = resize_size.clone();
@@ -17,14 +45,6 @@ pub fn create_page() -> Html {
     });
 
     let resize_select = Callback::from(move |value: String| resize_size.set(value));
-    // let switch_page = Callback::from(move |_| {
-    //     if *current_page == Page::Create {
-    //         current_page.set(Page::Gallery);
-    //     } else {
-    //         current_page.set(Page::Create);
-    //     }
-    //     // navigator.push(&Route::Gallery);
-    // });
 
     let create_mosaic = MosaicProps {
         resize_size: resize_size_clone.to_string(),
@@ -33,7 +53,7 @@ pub fn create_page() -> Html {
     };
 
     html! {
-        <>
+    <>
     <Header/>
     <div class="body">
         <OutputPanel>
@@ -55,6 +75,6 @@ pub fn create_page() -> Html {
         </ControlPanel>
     </div>
     <Footer />
-        </>
-        }
+    </>
+    }
 }
