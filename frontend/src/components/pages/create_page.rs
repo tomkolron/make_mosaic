@@ -1,39 +1,50 @@
 use crate::components::create_components::*;
 use crate::components::*;
-// use reqwasm::http::{Method, Request};
+use hex::decode;
+use reqwasm::http::{Method, Request};
 use yew::prelude::*;
-
-// struct DatasetImage {
-//     color: [u8; 3],
-//     img: String,
-// }
 
 #[function_component(CreatePage)]
 pub fn create_page() -> Html {
     let dataset_name = use_state(|| String::from("emojis"));
     let dataset_name_clone = dataset_name.clone();
 
-    // let dataset = use_state(|| String::from(""));
-    // {
-    //     let dataset = dataset.clone();
-    //     use_effect_with_deps(
-    //         move |_| {
-    //             let dataset = dataset.clone();
-    //             wasm_bindgen_futures::spawn_local(async move {
-    //                 let data = Request::new(&format!("/datasets/{}.txt", *dataset_name_clone))
-    //                     .method(Method::GET)
-    //                     .send()
-    //                     .await
-    //                     .unwrap()
-    //                     .text()
-    //                     .await
-    //                     .unwrap();
-    //                 dataset.set(data);
-    //             });
-    //         },
-    //         (),
-    //     )
-    // }
+    let dataset = use_state(|| Dataset {
+        colors: vec![],
+        imgs: vec![],
+    });
+    {
+        let dataset = dataset.clone();
+        use_effect_with_deps(
+            move |_| {
+                let dataset = dataset.clone();
+                wasm_bindgen_futures::spawn_local(async move {
+                    let data = Request::new(&format!("/datasets/{}.txt", *dataset_name_clone))
+                        .method(Method::GET)
+                        .send()
+                        .await
+                        .unwrap()
+                        .text()
+                        .await
+                        .unwrap();
+
+                    let (colors, imgs): (Vec<[u8; 3]>, Vec<String>) = data
+                        .split('\n')
+                        .map(|line| {
+                            let line_split = line.split('|').collect::<Vec<&str>>();
+                            let hex = line_split[0];
+                            let rgb = decode(hex).unwrap();
+                            let color = [rgb[0], rgb[1], rgb[2]];
+                            let img = line_split[1].to_string();
+                            (color, img)
+                        })
+                        .unzip();
+                    dataset.set(Dataset { colors, imgs });
+                });
+            },
+            (),
+        )
+    }
 
     let resize_size = use_state(|| String::from("128"));
     let resize_size_clone = resize_size.clone();
@@ -48,7 +59,7 @@ pub fn create_page() -> Html {
 
     let create_mosaic = MosaicProps {
         resize_size: resize_size_clone.to_string(),
-        dataset_name: dataset_name_clone.to_string(),
+        dataset: (*dataset).clone(),
         tile_size,
     };
 
@@ -71,6 +82,7 @@ pub fn create_page() -> Html {
             <DatasetSelect {dataset_name} />
 
             // button to create the acutal mosaic
+
             <CreateMosiac ..create_mosaic />
         </ControlPanel>
     </div>

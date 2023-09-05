@@ -1,5 +1,4 @@
 use crate::Image;
-use gloo_console::log;
 use web_sys::{window, Document, Window};
 use yew::prelude::*;
 

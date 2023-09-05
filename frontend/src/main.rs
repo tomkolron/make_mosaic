@@ -6,7 +6,7 @@ use components::{CreatePage, GalleryPage, GalleryPageProps};
 mod img_utils;
 
 mod errors;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use yew::{function_component, html, Html};
 
 #[derive(PartialEq, Clone, Deserialize, Debug)]

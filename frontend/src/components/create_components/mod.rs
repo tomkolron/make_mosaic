@@ -7,7 +7,7 @@ mod output_panel;
 mod resize_select;
 
 pub use control_panel::ControlPanel;
-pub use create_mosaic::{CreateMosiac, MosaicProps};
+pub use create_mosaic::{CreateMosiac, Dataset, MosaicProps};
 pub use dataset_select::DatasetSelect;
 pub use file_input::FileInput;
 pub use output_image::{set_img_loading, OutputImage};
