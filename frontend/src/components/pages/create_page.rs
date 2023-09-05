@@ -1,6 +1,8 @@
 use crate::components::create_components::*;
 use crate::components::*;
+use crate::img_utils::base64_to_img;
 use hex::decode;
+use image::DynamicImage;
 use reqwasm::http::{Method, Request};
 use yew::prelude::*;
 
@@ -28,14 +30,14 @@ pub fn create_page() -> Html {
                         .await
                         .unwrap();
 
-                    let (colors, imgs): (Vec<[u8; 3]>, Vec<String>) = data
+                    let (colors, imgs): (Vec<[u8; 3]>, Vec<Option<DynamicImage>>) = data
                         .split('\n')
                         .map(|line| {
                             let line_split = line.split('|').collect::<Vec<&str>>();
                             let hex = line_split[0];
                             let rgb = decode(hex).unwrap();
                             let color = [rgb[0], rgb[1], rgb[2]];
-                            let img = line_split[1].to_string();
+                            let img = base64_to_img(line_split[1]);
                             (color, img)
                         })
                         .unzip();

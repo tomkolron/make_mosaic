@@ -20,7 +20,53 @@ pub struct MosaicProps {
 #[derive(Clone, PartialEq)]
 pub struct Dataset {
     pub colors: Vec<[u8; 3]>,
-    pub imgs: Vec<String>,
+    pub imgs: Vec<Option<DynamicImage>>,
+}
+
+fn calculate_mosaic(
+    dataset: Dataset,
+    resize_size: String,
+    input_img: String,
+    tile_size: u32,
+) -> Result<String, ()> {
+    // clean input image base64
+    let input_img: DynamicImage = match base64_to_img(&input_img) {
+        Some(img) => img,
+        None => return Err(()),
+    };
+
+    // resize image
+    let resize_size_int: u32 = resize_size.parse().unwrap();
+    let input_img_resized = resize_img(input_img, resize_size_int);
+
+    // create empty image for mosaic
+    let mut output_image = RgbImage::new(resize_size_int * tile_size, resize_size_int * tile_size);
+
+    let mut cached_imgs: HashMap<&Rgb<u8>, image::ImageBuffer<Rgb<u8>, Vec<u8>>> = HashMap::new();
+
+    // mosaic loop
+    for (x, y, pixel) in input_img_resized.enumerate_pixels() {
+        let tile_x = (x * tile_size) as i64;
+        let tile_y = (y * tile_size) as i64;
+
+        match cached_imgs.entry(pixel) {
+            Entry::Occupied(e) => {
+                imageops::overlay(&mut output_image, e.get(), tile_x, tile_y);
+            }
+            Entry::Vacant(_) => {
+                let img_index = get_wanted_color(pixel, &dataset.colors);
+
+                let tile_img = match &dataset.imgs[img_index] {
+                    Some(img) => img.to_rgb8(),
+                    None => return Err(()),
+                };
+                imageops::overlay(&mut output_image, &tile_img, tile_x, tile_y);
+                cached_imgs.insert(pixel, tile_img);
+            }
+        };
+    }
+
+    Ok(img_to_base64(output_image))
 }
 
 #[function_component(CreateMosiac)]
@@ -52,78 +98,22 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
             return specified_error(&document, String::from("First upload a valid image"));
         }
 
+        let output_img = calculate_mosaic(dataset, resize_size, input_img, tile_size).unwrap();
+
         let output_img_div = Document::query_selector(&document, ".img")
             .unwrap()
             .unwrap();
 
-        // clean input image base64
-        let input_img: DynamicImage = match base64_to_img(&input_img) {
-            Some(img) => img,
-            None => return unkown_error(document),
-        };
-
-        // resize image
-        let resize_size_int: u32 = resize_size.parse().unwrap();
-        let input_img_resized = resize_img(input_img, resize_size_int);
-
-        // create empty image for mosaic
-        let mut output_image =
-            RgbImage::new(resize_size_int * tile_size, resize_size_int * tile_size);
-
-        let mut cached_imgs: HashMap<&Rgb<u8>, image::ImageBuffer<Rgb<u8>, Vec<u8>>> =
-            HashMap::new();
-
-        // mosaic loop
-        for (x, y, pixel) in input_img_resized.enumerate_pixels() {
-            let tile_x = (x * tile_size) as i64;
-            let tile_y = (y * tile_size) as i64;
-
-            // let pixel = input_img_resized.get_pixel(x, y);
-            match cached_imgs.entry(pixel) {
-                Entry::Occupied(e) => {
-                    imageops::overlay(&mut output_image, e.get(), tile_x, tile_y);
-                }
-                Entry::Vacant(_) => {
-                    let img_index = get_wanted_color(pixel, &dataset.colors);
-
-                    let tile_img = match base64_to_img(&dataset.imgs[img_index]) {
-                        Some(img) => img.to_rgb8(),
-
-                        None => return unkown_error(document),
-                    };
-                    imageops::overlay(&mut output_image, &tile_img, tile_x, tile_y);
-                    cached_imgs.insert(pixel, tile_img);
-                }
-            };
-        }
-
-        // convert the dynamic image into base64
-        let output_image_base64 = img_to_base64(output_image);
-
         // set image div background to the mosaic's base64
         output_img_div
-            .set_attribute(
-                "style",
-                &format!("background-image: url({})", output_image_base64),
-            )
+            .set_attribute("style", &format!("background-image: url({})", output_img))
             .unwrap();
 
         let download_button = Document::query_selector(&document, ".download")
             .unwrap()
             .unwrap();
 
-        download_button
-            .set_attribute("href", &output_image_base64)
-            .unwrap();
-
-        output_img_div
-            .set_attribute(
-                "style",
-                &format!("background-image: url({})", output_image_base64),
-            )
-            .unwrap();
-
-        output_img_div.set_class_name("img");
+        download_button.set_attribute("href", &output_img).unwrap();
 
         let time: f32 = (Local::now() - start_time).num_milliseconds() as f32 / 1000.;
 
@@ -140,7 +130,6 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
             .unwrap()
             .unwrap()
             .set_class_name("img loaded");
-        // });
     };
 
     html! {
