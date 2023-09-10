@@ -1,6 +1,7 @@
 use crate::components::create_components::set_img_loading;
 use crate::img_utils::{base64_to_img, get_wanted_color, img_to_base64, resize_img};
-use image::{imageops, DynamicImage, Rgb, RgbImage};
+use gloo_console::log;
+use image::{imageops, DynamicImage, ImageBuffer, Rgb, RgbImage};
 use std::collections::hash_map::Entry;
 use std::collections::HashMap;
 use yew::prelude::*;
@@ -20,7 +21,7 @@ pub struct MosaicProps {
 #[derive(Clone, PartialEq)]
 pub struct Dataset {
     pub colors: Vec<[u8; 3]>,
-    pub imgs: Vec<Option<DynamicImage>>,
+    pub imgs: Vec<ImageBuffer<Rgb<u8>, Vec<u8>>>,
 }
 
 fn calculate_mosaic(
@@ -30,14 +31,14 @@ fn calculate_mosaic(
     tile_size: u32,
 ) -> Result<String, ()> {
     // clean input image base64
-    let input_img: DynamicImage = match base64_to_img(&input_img) {
+    let input_img = match base64_to_img(&input_img) {
         Some(img) => img,
         None => return Err(()),
     };
 
     // resize image
     let resize_size_int: u32 = resize_size.parse().unwrap();
-    let input_img_resized = resize_img(input_img, resize_size_int);
+    let input_img_resized = resize_img(input_img.try_into().unwrap(), resize_size_int);
 
     // create empty image for mosaic
     let mut output_image = RgbImage::new(resize_size_int * tile_size, resize_size_int * tile_size);
@@ -56,17 +57,21 @@ fn calculate_mosaic(
             Entry::Vacant(_) => {
                 let img_index = get_wanted_color(pixel, &dataset.colors);
 
-                let tile_img = match &dataset.imgs[img_index] {
-                    Some(img) => img.to_rgb8(),
-                    None => return Err(()),
-                };
+                let tile_img = dataset.imgs[img_index].to_owned();
+
                 imageops::overlay(&mut output_image, &tile_img, tile_x, tile_y);
                 cached_imgs.insert(pixel, tile_img);
             }
         };
     }
 
-    Ok(img_to_base64(output_image))
+    let dyn_output: DynamicImage = output_image.try_into().unwrap();
+
+    Ok(img_to_base64(dyn_output.resize(
+        1024,
+        1024,
+        imageops::FilterType::Nearest,
+    )))
 }
 
 #[function_component(CreateMosiac)]
@@ -98,7 +103,10 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
             return specified_error(&document, String::from("First upload a valid image"));
         }
 
-        let output_img = calculate_mosaic(dataset, resize_size, input_img, tile_size).unwrap();
+        let output_img = match calculate_mosaic(dataset, resize_size, input_img, tile_size) {
+            Ok(img) => img,
+            Err(_) => return unkown_error(document),
+        };
 
         let output_img_div = Document::query_selector(&document, ".img")
             .unwrap()
@@ -109,6 +117,10 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
             .set_attribute("style", &format!("background-image: url({})", output_img))
             .unwrap();
 
+        let publish_button = Document::query_selector(&document, ".publish")
+            .unwrap()
+            .unwrap();
+
         let download_button = Document::query_selector(&document, ".download")
             .unwrap()
             .unwrap();
@@ -117,7 +129,8 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
 
         let time: f32 = (Local::now() - start_time).num_milliseconds() as f32 / 1000.;
 
-        download_button.set_class_name("download");
+        download_button.set_class_name("download basic_button");
+        publish_button.set_class_name("publish basic_button");
 
         set_img_loading(&document, false);
 

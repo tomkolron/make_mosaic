@@ -23,7 +23,7 @@ pub fn resize_select(props: &ResizeProps) -> Html {
     html! {
         <div class="widget">
             <p>{"Resize scale"}</p>
-            <select class="resize_select" oninput={handle_resize_select}>
+            <select class="basic_button resize_select" oninput={handle_resize_select}>
                 <option value="128" selected=true>{"128x128 pixels"}</option>
                 <option value="64">{"64x64 pixels"}</option>
             </select>

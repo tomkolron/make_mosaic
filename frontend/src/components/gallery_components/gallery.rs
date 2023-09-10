@@ -1,4 +1,5 @@
 use crate::Image;
+use gloo_console::log;
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
@@ -16,7 +17,7 @@ pub fn gallery(props: &GalleryProps) -> Html {
         images.iter().map(|img| {
             html!{
             <div class="gallery_img">
-                <a style={format!("background: url(/assets/gallery/{})", img.path.to_owned())} href={format!("/gallery/{}", img.id)} class="img">
+                <a style={format!("background: url(assets/gallery/{})", img.path.to_owned())} href={format!("/gallery/{}", img.id)} class="img">
                 </a>
                 <div class="info_panel">
                     //<div class="likes">

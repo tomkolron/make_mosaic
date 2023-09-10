@@ -219,7 +219,7 @@ body.fullscreen {
   font-family: 'Poppins', sans-serif;
 }
 
-.file_upload, .download, .dataset_select, .resize_select {
+.basic_button {
   font-family: 'Poppins', sans-serif;
   font-size: var(--medium-text-size);
   text-decoration: none;
@@ -233,7 +233,7 @@ body.fullscreen {
   outline: none;
 }
 
-.file_upload:hover, .download:hover, .dataset_select:hover, .resize_select:hover {
+.basic_button:hover {
   background: var(--secondery-button-color-hover);
   cursor: pointer;
 }
@@ -329,6 +329,26 @@ p {
     width: 20vw;
   }
 
+}
+
+.publish_panel {
+  background: var(--container-background-color);
+  width: 50vw;
+  height: 40vw;
+  border-radius: 25px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.publish_panel > input {
+  font-size: var(--large-text-size);
+  font-family: 'Poppins', sans-serif;
+  outline: none;
+  border: none;
+  border-radius: 10px;
+  padding: 15px;
 }
 
 /*single image page*/

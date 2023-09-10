@@ -11,14 +11,14 @@ pub struct GalleryPageProps {
 
 #[function_component(GalleryPage)]
 pub fn gallery_page(props: &GalleryPageProps) -> Html {
-    let images = use_state(|| vec![]);
+    let images = use_state(|| Vec::new());
     {
         let images = images.clone();
         use_effect_with_deps(
             move |_| {
                 let images = images.clone();
                 wasm_bindgen_futures::spawn_local(async move {
-                    let json = Request::new("/api/")
+                    let json = Request::new("/api/imgs")
                         .method(Method::GET)
                         .send()
                         .await
@@ -33,45 +33,7 @@ pub fn gallery_page(props: &GalleryPageProps) -> Html {
             (),
         )
     }
-
-    //     let images = vec![
-    // Image {
-    //         id: 0,
-    //         path: "0.jpg".to_string(),
-    //         title: "Cute Dog".to_string(),
-    //         likes: 5,
-    //     },
-    //     Image {
-    //         id: 1,
-    //         path: "1.jpg".to_string(),
-    //         title: "Ginger Cat".to_string(),
-    //         likes: 2,
-    //     },
-    //     Image {
-    //         id: 2,
-    //         path: "2.jpg".to_string(),
-    //         title: "Birds".to_string(),
-    //         likes: 20,
-    //     },
-    //     Image {
-    //         id: 3,
-    //         path: "3.jpg".to_string(),
-    //         title: "Ginger cat small".to_string(),
-    //         likes: 453,
-    //     },
-    //     Image {
-    //         id: 4,
-    //         path: "4.jpg".to_string(),
-    //         title: "Birds small".to_string(),
-    //         likes: 124,
-    //     },
-    // ];
     let id = props.id.clone();
-
-    // let image = images
-    //     .iter()
-    //     .filter(|img| img.id == id)
-    //     .collect::<Vec<Image>>();
 
     html! {
     <>

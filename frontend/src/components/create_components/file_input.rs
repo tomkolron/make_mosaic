@@ -75,7 +75,7 @@ pub fn file_input() -> Html {
             // label as button for input file
             <div class="widget">
                 <p>{"Input image"}</p>
-                <label class="file_upload" for="input_file" accept="image/jpeg image/png" >{ "Upload file" }</label>
+                <label class="basic_button file_upload" for="input_file" accept="image/jpeg image/png" >{ "Upload file" }</label>
             </div>
         </>
     }

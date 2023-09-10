@@ -37,7 +37,7 @@ pub fn resize_img(img: DynamicImage, output_size: u32) -> ImageBuffer<image::Rgb
     img.to_rgb8()
 }
 
-pub fn img_to_base64(img: ImageBuffer<Rgb<u8>, Vec<u8>>) -> String {
+pub fn img_to_base64(img: DynamicImage) -> String {
     let mut img_bytes: Vec<u8> = Vec::new();
     img.write_to(
         &mut Cursor::new(&mut img_bytes),
@@ -48,12 +48,12 @@ pub fn img_to_base64(img: ImageBuffer<Rgb<u8>, Vec<u8>>) -> String {
     format!("data:image/png;base64,{}", res_base64)
 }
 
-pub fn base64_to_img(base64_img: &str) -> Option<DynamicImage> {
+pub fn base64_to_img(base64_img: &str) -> Option<ImageBuffer<Rgb<u8>, Vec<u8>>> {
     let bytes = base64_decode(base64_img);
 
-    let output_img = image::load_from_memory(bytes.as_bytes()).ok();
-
-    output_img
+    image::load_from_memory(bytes.as_bytes())
+        .ok()
+        .map(|img| img.to_rgb8())
 }
 
 // Takes a Rgba color and a vector of colors and returns the closest color to the to the single Rgba value

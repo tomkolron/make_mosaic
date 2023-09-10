@@ -14,7 +14,7 @@ pub struct Image {
     pub id: usize,
     pub path: String,
     pub title: String,
-    pub likes: usize,
+    // pub likes: usize,
 }
 
 #[derive(Clone, Routable, PartialEq, Debug)]
@@ -29,8 +29,8 @@ pub enum Route {
 
 fn switch(routes: Route) -> Html {
     match routes {
-        Route::Create => html! { <CreatePage/> },
-        Route::Gallery => html! { <GalleryPage/> },
+        Route::Create => html! { <CreatePage /> },
+        Route::Gallery => html! { <GalleryPage /> },
         Route::GalleryPage { id } => {
             let id = GalleryPageProps { id: Some(id) };
             html! {
