@@ -1,8 +1,13 @@
 use web_sys::{window, Document};
 use yew::prelude::*;
 
+#[derive(Properties, PartialEq)]
+pub struct OutputImageProps {
+    pub img: Option<String>,
+}
+
 #[function_component(OutputImage)]
-pub fn output_image() -> Html {
+pub fn output_image(props: &OutputImageProps) -> Html {
     let handle_img_fullscreen = move |_| {
         let window = window().unwrap();
         let document = window.document().unwrap();
@@ -45,13 +50,21 @@ pub fn output_image() -> Html {
         }
     };
 
+    let img = props.img.to_owned();
+
     html! {
         <>
             <p>{"Output image"}</p>
             <div class="mask"></div>
-            <div class={"img"} onclick={handle_img_fullscreen} style="">
-                <div class="loading_anim hidden"></div>
-            </div>
+            if img.is_some() {
+                <div class={"img"} onclick={handle_img_fullscreen} style={format!("background: url({})", img.unwrap())}>
+                    <div class="loading_anim hidden"></div>
+                </div>
+            }else {
+                <div class={"img"} onclick={handle_img_fullscreen} style="">
+                    <div class="loading_anim hidden"></div>
+                </div>
+            }
         </>
     }
 }

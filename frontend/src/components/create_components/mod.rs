@@ -12,6 +12,6 @@ pub use create_mosaic::{CreateMosiac, Dataset, MosaicProps};
 pub use dataset_select::DatasetSelect;
 pub use file_input::FileInput;
 pub use output_image::{set_img_loading, OutputImage};
-pub use output_panel::OutputPanel;
+pub use output_panel::{OutputPanel, OutputPanelProps};
 pub use publish_panel::PublishPanel;
 pub use resize_select::ResizeSelect;

@@ -26,30 +26,6 @@ pub fn file_input() -> Html {
 
         input_file.set_inner_html(&value.name());
 
-        let file_name = match value.type_().as_str() {
-            "image/jpeg" => value.name().replace("jpeg", "").replace("jpg", ""),
-            "image/png" => value.name().replace("png", ""),
-            _ => {
-                Document::query_selector(&document, ".base64_decoder")
-                    .unwrap()
-                    .unwrap()
-                    .set_inner_html("");
-
-                return specified_error(
-                    &document,
-                    String::from("File type not supported use .png, .jpg or .jpeg"),
-                );
-            }
-        };
-
-        let download_button = Document::query_selector(&document, ".download")
-            .unwrap()
-            .unwrap();
-
-        download_button
-            .set_attribute("download", &format!("{}-mosaic.jpg", file_name))
-            .unwrap();
-
         let reader = FileReader::new().unwrap();
 
         reader.read_as_data_url(&value).unwrap();

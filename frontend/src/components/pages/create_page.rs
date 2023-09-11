@@ -10,6 +10,8 @@ use yew::prelude::*;
 pub fn create_page() -> Html {
     let dataset_name = use_state(|| String::from("emojis"));
     let dataset_name_clone = dataset_name.clone();
+    let output_img: UseStateHandle<Option<String>> = use_state(|| None);
+    let output_img_clone = output_img.clone();
 
     let dataset = use_state(|| Dataset {
         colors: vec![],
@@ -59,19 +61,26 @@ pub fn create_page() -> Html {
 
     let resize_select = Callback::from(move |value: String| resize_size.set(value));
 
+    let img = Callback::from(move |value: String| {
+        output_img.set(Some(value));
+    });
+
     let create_mosaic = MosaicProps {
         resize_size: resize_size_clone.to_string(),
         dataset: (*dataset).clone(),
         tile_size,
+        img,
+    };
+
+    let output_panel = OutputPanelProps {
+        output_img: (*output_img_clone).to_owned(),
     };
 
     html! {
     <>
     <Header/>
     <div class="body">
-        <OutputPanel>
-            <OutputImage />
-        </OutputPanel>
+        <OutputPanel ..output_panel />
 
         <ControlPanel>
             // content part of footer

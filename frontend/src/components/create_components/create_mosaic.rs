@@ -1,6 +1,4 @@
-use crate::components::create_components::set_img_loading;
 use crate::img_utils::{base64_to_img, get_wanted_color, img_to_base64, resize_img};
-use gloo_console::log;
 use image::{imageops, DynamicImage, ImageBuffer, Rgb, RgbImage};
 use std::collections::hash_map::Entry;
 use std::collections::HashMap;
@@ -16,6 +14,7 @@ pub struct MosaicProps {
     pub resize_size: String,
     pub dataset: Dataset,
     pub tile_size: u32,
+    pub img: Callback<String>,
 }
 
 #[derive(Clone, PartialEq)]
@@ -79,6 +78,7 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
     let dataset = props.dataset.clone();
     let resize_size = props.resize_size.clone();
     let tile_size = props.tile_size;
+    let output_img_prop = props.img.clone();
 
     let create_mosaic = move |_| {
         let dataset = dataset.clone();
@@ -88,7 +88,7 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
         let window: Window = window().unwrap();
         let document = window.document().unwrap();
 
-        set_img_loading(&document, true);
+        // set_img_loading(&document, true);
 
         remove_errors(&document);
 
@@ -108,41 +108,43 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
             Err(_) => return unkown_error(document),
         };
 
-        let output_img_div = Document::query_selector(&document, ".img")
-            .unwrap()
-            .unwrap();
+        output_img_prop.emit(output_img.clone());
 
-        // set image div background to the mosaic's base64
-        output_img_div
-            .set_attribute("style", &format!("background-image: url({})", output_img))
-            .unwrap();
-
-        let publish_button = Document::query_selector(&document, ".publish")
-            .unwrap()
-            .unwrap();
-
-        let download_button = Document::query_selector(&document, ".download")
-            .unwrap()
-            .unwrap();
-
-        download_button.set_attribute("href", &output_img).unwrap();
+        // let output_img_div = Document::query_selector(&document, ".img")
+        //     .unwrap()
+        //     .unwrap();
+        //
+        // // set image div background to the mosaic's base64
+        // output_img_div
+        //     .set_attribute("style", &format!("background-image: url({})", output_img))
+        //     .unwrap();
+        //
+        // let publish_button = Document::query_selector(&document, ".publish")
+        //     .unwrap()
+        //     .unwrap();
+        //
+        // let download_button = Document::query_selector(&document, ".download")
+        //     .unwrap()
+        //     .unwrap();
+        //
+        // download_button.set_attribute("href", &output_img).unwrap();
 
         let time: f32 = (Local::now() - start_time).num_milliseconds() as f32 / 1000.;
 
-        download_button.set_class_name("download basic_button");
-        publish_button.set_class_name("publish basic_button");
-
-        set_img_loading(&document, false);
-
+        // download_button.set_class_name("download basic_button");
+        // publish_button.set_class_name("publish basic_button");
+        //
+        // set_img_loading(&document, false);
+        //
         Document::query_selector(&document, ".time")
             .unwrap()
             .unwrap()
             .set_inner_html(&format!("took: {}s", &time));
-
-        Document::query_selector(&document, ".img")
-            .unwrap()
-            .unwrap()
-            .set_class_name("img loaded");
+        //
+        // Document::query_selector(&document, ".img")
+        //     .unwrap()
+        //     .unwrap()
+        //     .set_class_name("img loaded");
     };
 
     html! {
