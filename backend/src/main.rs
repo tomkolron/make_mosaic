@@ -21,18 +21,16 @@ struct Image {
 }
 
 #[get("/api/imgs")]
-async fn get_imgs() -> impl Responder {
-    let url = "mysql://root:tom054@localhost:3306/imgs";
-    let pool = Pool::new(url).unwrap();
-    let mut conn = pool.get_conn().unwrap();
-    let imgs = conn
-        .query_map("SELECT * from imgs", |(id, title, path)| Image {
-            id,
-            title,
-            path,
-        })
-        .unwrap();
-    serde_json::to_string(&imgs).unwrap()
+async fn get_imgs() -> Result<String, Box<dyn Error>> {
+    let url = "mysql://user:password@localhost:3306/imgs";
+    let pool = Pool::new(url)?;
+    let mut conn = pool.get_conn()?;
+    let imgs = conn.query_map("SELECT * from imgs", |(id, title, path)| Image {
+        id,
+        title,
+        path,
+    })?;
+    Ok(serde_json::to_string(&imgs).unwrap())
 }
 
 // #[get("/api/img/{img}")]
@@ -87,7 +85,7 @@ async fn upload(data: web::Json<UploadData>) -> Result<HttpResponse, Box<dyn Err
     //     }
     // }
 
-    let url = "mysql://root:tom054@localhost:3306/imgs";
+    let url = "mysql://user:password@localhost:3306/imgs";
     let pool = Pool::new(url)?;
     let mut conn = pool.get_conn()?;
     let _upload: Vec<String> = conn.exec(
