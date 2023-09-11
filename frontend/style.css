@@ -332,6 +332,7 @@ p {
 }
 
 .publish_panel {
+  margin-top: 20px;
   background: var(--container-background-color);
   width: 50vw;
   height: 40vw;
