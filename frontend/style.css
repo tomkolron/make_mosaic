@@ -333,9 +333,10 @@ p {
 
 .publish_panel {
   margin-top: 20px;
+  padding: 20px;
+  gap: 15px;
   background: var(--container-background-color);
   width: 50vw;
-  height: 40vw;
   border-radius: 25px;
   display: flex;
   flex-direction: column;
