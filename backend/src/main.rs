@@ -50,7 +50,11 @@ const GALLERY_PATH: &str = "../frontend/assets/gallery/";
 #[post("/api/upload")]
 async fn upload(data: web::Json<UploadData>) -> Result<HttpResponse, Box<dyn Error>> {
     let title = data.title.to_string();
-    let base64 = data.base64.to_string();
+    let base64 = data
+        .base64
+        .to_string()
+        .replace("data:image/png;base64,", "")
+        .replace("data:image/jpeg;base64,", "");
 
     let file_number = fs::read_dir(GALLERY_PATH)
         .unwrap()
@@ -74,16 +78,6 @@ async fn upload(data: web::Json<UploadData>) -> Result<HttpResponse, Box<dyn Err
 
     let img = image::load_from_memory(bytes.as_bytes())?;
     img.save(format!("{}{}.jpg", GALLERY_PATH, file_number))?;
-
-    // while let Some(item) = payload.next().await {
-    //     let mut field = item?;
-    //     while let Some(chunk) = field.next().await {
-    //         let mut file = std::fs::File::create("a.jpg")?;
-    //         file.write_all(&chunk?.as_bytes()).unwrap();
-    //         // let image = image::load_from_memory(&chunk?.as_bytes())?;
-    //         // image.save(format!("{}{}.jpg", GALLERY_PATH, file_number))?;
-    //     }
-    // }
 
     let url = "mysql://user:password@localhost:3306/imgs";
     let pool = Pool::new(url)?;
