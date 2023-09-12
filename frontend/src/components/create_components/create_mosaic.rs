@@ -88,8 +88,6 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
         let window: Window = window().unwrap();
         let document = window.document().unwrap();
 
-        // set_img_loading(&document, true);
-
         remove_errors(&document);
 
         let input_img = Document::query_selector(&document, ".base64_decoder")
@@ -110,41 +108,12 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
 
         output_img_prop.emit(output_img.clone());
 
-        // let output_img_div = Document::query_selector(&document, ".img")
-        //     .unwrap()
-        //     .unwrap();
-        //
-        // // set image div background to the mosaic's base64
-        // output_img_div
-        //     .set_attribute("style", &format!("background-image: url({})", output_img))
-        //     .unwrap();
-        //
-        // let publish_button = Document::query_selector(&document, ".publish")
-        //     .unwrap()
-        //     .unwrap();
-        //
-        // let download_button = Document::query_selector(&document, ".download")
-        //     .unwrap()
-        //     .unwrap();
-        //
-        // download_button.set_attribute("href", &output_img).unwrap();
-
         let time: f32 = (Local::now() - start_time).num_milliseconds() as f32 / 1000.;
 
-        // download_button.set_class_name("download basic_button");
-        // publish_button.set_class_name("publish basic_button");
-        //
-        // set_img_loading(&document, false);
-        //
         Document::query_selector(&document, ".time")
             .unwrap()
             .unwrap()
             .set_inner_html(&format!("took: {}s", &time));
-        //
-        // Document::query_selector(&document, ".img")
-        //     .unwrap()
-        //     .unwrap()
-        //     .set_class_name("img loaded");
     };
 
     html! {
