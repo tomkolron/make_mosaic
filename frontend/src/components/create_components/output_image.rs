@@ -56,11 +56,11 @@ pub fn output_image(props: &OutputImageProps) -> Html {
         <>
             <div class="mask"></div>
             if img.is_some() {
-                <div class={"img"} onclick={handle_img_fullscreen} style={format!("background: url({})", img.unwrap())}>
+                <div class="img loaded" onclick={handle_img_fullscreen} style={format!("background: url({})", img.unwrap())}>
                     <div class="loading_anim hidden"></div>
                 </div>
             }else {
-                <div class={"img"} onclick={handle_img_fullscreen} style="">
+                <div class="img" onclick={handle_img_fullscreen} style="">
                     <div class="loading_anim hidden"></div>
                 </div>
             }

@@ -55,7 +55,7 @@ pub fn single_image(props: &SingleImageProps) -> Html {
             };
             is_fullscreen.set(true);
         } else {
-            img.set_class_name("img large");
+            img.set_class_name("img large loaded");
             mask.set_class_name("mask");
 
             is_fullscreen.set(false);
@@ -65,16 +65,16 @@ pub fn single_image(props: &SingleImageProps) -> Html {
     html! {
     <div class="body">
     if image.is_none() {
-        <div class="img_container">
+        <div class="img_container panel">
             <div class="img large loading">
             </div>
         </div>
     }else {
-        <div class="img_container">
-            <div class="mask"></div>
-            <div style={format!("background: url(/assets/gallery/{})", image.unwrap().path)} class="img large" onclick={fullscreen_handle}>
-            </div>
+        <div class="img_container panel">
             <p class="title">{image.unwrap().title.to_owned()}</p>
+            <div class="mask"></div>
+            <div style={format!("background: url(/assets/gallery/{})", image.unwrap().path)} class="img large loaded" onclick={fullscreen_handle}>
+            </div>
         </div>
     }
     </div>
