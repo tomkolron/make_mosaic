@@ -74,9 +74,10 @@ pub fn publish_page(props: &PublishPanelProps) -> Html {
     html! {
         <div class="publish_panel">
             <p>{"Publish your image"}</p>
-            <p>{"Title:"}</p>
-            <input oninput={title_input} type="text"/>
+            // <p>{"Title"}</p>
+            <input oninput={title_input} placeholder="Title" type="text"/>
             if let Some(img) = img.clone() {
+                // <p>{"Preview"}</p>
                 <OutputImage {img} />
                 <p class="error"></p>
             } else {

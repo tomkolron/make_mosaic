@@ -54,7 +54,6 @@ pub fn output_image(props: &OutputImageProps) -> Html {
 
     html! {
         <>
-            <p>{"Output image"}</p>
             <div class="mask"></div>
             if img.is_some() {
                 <div class={"img"} onclick={handle_img_fullscreen} style={format!("background: url({})", img.unwrap())}>

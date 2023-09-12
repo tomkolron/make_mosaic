@@ -13,6 +13,7 @@ pub fn output_panel(props: &OutputPanelProps) -> Html {
 
     html! {
         <div class="output panel">
+            <p>{"Output image"}</p>
             <OutputImage img={props.output_img.to_owned()} />
             <div class="output_container">
                 <p class="error"></p>
