@@ -1,18 +1,23 @@
-use gloo_console::log;
+use crate::components::create_components::OutputImage;
+use crate::errors::{remove_errors, specified_error, unkown_error};
 use reqwasm::http::{Method, Request};
 use wasm_bindgen::JsCast;
 use web_sys::HtmlInputElement;
-use web_sys::{window, Document, Window};
+use web_sys::{window, Document};
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
 pub struct PublishPanelProps {
-    pub publish: Callback<String>,
+    pub img: Option<String>,
+    pub close_popup: Callback<()>,
 }
 
 #[function_component(PublishPanel)]
 pub fn publish_page(props: &PublishPanelProps) -> Html {
-    let publish_props = props.publish.clone();
+    let img = props.img.clone();
+    let img_clone = img.clone();
+
+    let close_popup = props.close_popup.clone();
 
     let title = use_state(|| "".to_string());
     let title_clone = title.clone();
@@ -25,47 +30,45 @@ pub fn publish_page(props: &PublishPanelProps) -> Html {
             .value();
         title.set(title_data);
     };
-    //
-    // let mut img = String::from("");
-    // let window: Window = window().unwrap();
-    // let document = window.document().unwrap();
-    //
-    // // let download_button = Document::query_selector(&document, ".download")
-    // //     .unwrap()
-    // //     .unwrap();
-    // // if !download_button.class_name().contains("hidden") {
-    // //     img = download_button
-    // //         .get_attribute("href")
-    // //         .unwrap()
-    // //         .replace("data:image/png;base64,", "")
-    // //         .replace("data:image/jpeg;base64,", "");
-    // // }
 
     let publish = Callback::from(move |_| {
-        publish_props.emit((*title_clone).clone());
-        // let img = img.clone();
-        // let title = title_clone.clone();
-        // let document = document.clone();
-        // wasm_bindgen_futures::spawn_local(async move {
-        //     let headers = reqwasm::http::Headers::new();
-        //     headers.append("Content-Type", "application/json");
-        //     let data = Request::new("/api/upload")
-        //         .headers(headers)
-        //         .method(Method::POST)
-        //         .body(format!(
-        //             "{{ \"title\": \"{}\", \"base64\": \"{}\"}}",
-        //             *title, img
-        //         ))
-        //         .send()
-        //         .await;
-        //     if data.is_ok() {
-        //         gloo_console::log!("done uploading");
-        //         Document::query_selector(&document, ".done")
-        //             .unwrap()
-        //             .unwrap()
-        //             .set_class_name("done");
-        //     }
-        // });
+        let window = window().unwrap();
+        let document = window.document().unwrap();
+
+        let title = title_clone.clone();
+        let close_popup = close_popup.clone();
+
+        let img = match img_clone.clone() {
+            Some(img) => img,
+            None => {
+                unkown_error(document);
+                return;
+            }
+        };
+
+        if !(*title).is_empty() {
+            remove_errors(&document);
+            wasm_bindgen_futures::spawn_local(async move {
+                let headers = reqwasm::http::Headers::new();
+                headers.append("Content-Type", "application/json");
+                let data = Request::new("/api/upload")
+                    .headers(headers)
+                    .method(Method::POST)
+                    .body(format!(
+                        "{{ \"title\": \"{}\", \"base64\": \"{}\"}}",
+                        *title, img
+                    ))
+                    .send()
+                    .await;
+                if data.is_ok() && data.unwrap().status() == 200 {
+                    close_popup.emit(());
+                } else {
+                    specified_error(&document, "Api error try later".to_string());
+                }
+            });
+        } else {
+            specified_error(&document, "You need a title".to_string());
+        }
     });
 
     html! {
@@ -73,8 +76,13 @@ pub fn publish_page(props: &PublishPanelProps) -> Html {
             <p>{"Publish your image"}</p>
             <p>{"Title:"}</p>
             <input oninput={title_input} type="text"/>
+            if let Some(img) = img.clone() {
+                <OutputImage {img} />
+                <p class="error"></p>
+            } else {
+                <p class="error">{"Unkown error refresh page"}</p>
+            }
             <button class="basic_button" onclick={publish}>{"Publish"}</button>
-            <p class="done hidden">{"Done!"}</p>
         </div>
     }
 }

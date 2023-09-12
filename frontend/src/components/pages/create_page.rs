@@ -10,8 +10,13 @@ use yew::prelude::*;
 pub fn create_page() -> Html {
     let dataset_name = use_state(|| String::from("emojis"));
     let dataset_name_clone = dataset_name.clone();
+
     let output_img: UseStateHandle<Option<String>> = use_state(|| None);
     let output_img_clone = output_img.clone();
+
+    let publish_popup = use_state(|| false);
+    let publish_popup_clone = publish_popup.clone();
+    let publish_popup_clone_clone = publish_popup_clone.clone();
 
     let dataset = use_state(|| Dataset {
         colors: vec![],
@@ -72,30 +77,39 @@ pub fn create_page() -> Html {
         img,
     };
 
-    let output_panel = OutputPanelProps {
-        output_img: (*output_img_clone).to_owned(),
-    };
+    let open_publish_popup = Callback::from(move |_| {
+        publish_popup.set(true);
+    });
+
+    let close_publish_popup = Callback::from(move |_| {
+        publish_popup_clone.set(false);
+    });
 
     html! {
     <>
     <Header/>
     <div class="body">
-        <OutputPanel ..output_panel />
+        if !*publish_popup_clone_clone {
 
-        <ControlPanel>
-            // content part of footer
-            <FileInput />
+            <OutputPanel output_img={(*output_img_clone).to_owned()} open_publish_popup={open_publish_popup} />
 
-            // selection for resize scale of image
-            <ResizeSelect {resize_select} />
+            <ControlPanel>
+                // content part of footer
+                <FileInput />
 
-            // selection for dataset to use (aka tile images)
-            <DatasetSelect {dataset_name} />
+                // selection for resize scale of image
+                <ResizeSelect {resize_select} />
 
-            // button to create the acutal mosaic
+                // selection for dataset to use (aka tile images)
+                <DatasetSelect {dataset_name} />
 
-            <CreateMosiac ..create_mosaic />
-        </ControlPanel>
+                // button to create the acutal mosaic
+
+                <CreateMosiac ..create_mosaic />
+            </ControlPanel>
+        } else {
+            <PublishPanel img={(*output_img_clone).to_owned()} close_popup={close_publish_popup.to_owned()} />
+        }
     </div>
     <Footer />
     </>
