@@ -373,6 +373,7 @@ p {
 .publish.panel > input {
   font-size: var(--large-text-size);
   font-family: 'Poppins', sans-serif;
+  width: 100%;
   outline: none;
   border-radius: 30px;
   padding: 10px 20px;
