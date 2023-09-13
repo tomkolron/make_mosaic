@@ -17,15 +17,15 @@ pub fn gallery(props: &GalleryProps) -> Html {
         images.iter().map(|img| {
             html!{
             <div class="gallery_img panel">
+                <p class="title">{img.title.to_owned()}</p>
                 <a class="img" style={format!("background: url(assets/gallery/{})", img.path.to_owned())} href={format!("/gallery/{}", img.id)}>
                 </a>
-                <div class="info_panel">
+                // <div class="info_panel">
                     //<div class="likes">
                         //<i class="fa-regular fa-heart"></i>
                         //<p>{img.likes}</p>
                     //</div>
-                    <p class="title">{img.title.to_owned()}</p>
-                </div>
+                // </div>
             </div>
             }
         }).collect::<Html>()
