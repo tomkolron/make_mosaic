@@ -18,6 +18,7 @@ pub fn publish_page(props: &PublishPanelProps) -> Html {
     let img_clone = img.clone();
 
     let close_popup = props.close_popup.clone();
+    let close_popup_clone = close_popup.clone();
 
     let title = use_state(|| "".to_string());
     let title_clone = title.clone();
@@ -71,19 +72,24 @@ pub fn publish_page(props: &PublishPanelProps) -> Html {
         }
     });
 
+    let cancel = Callback::from(move |_| {
+        close_popup_clone.emit(());
+    });
+
     html! {
         <div class="publish panel">
             <p>{"Publish your image"}</p>
-            // <p>{"Title"}</p>
             <input oninput={title_input} placeholder="Title" type="text"/>
             if let Some(img) = img.clone() {
-                // <p>{"Preview"}</p>
                 <OutputImage {img} />
                 <p class="error"></p>
             } else {
                 <p class="error">{"Unkown error refresh page"}</p>
             }
-            <button class="basic_button" onclick={publish}>{"Publish"}</button>
+            <div class="publish_buttons">
+                <button class="basic_button" onclick={cancel}>{"Cancel"}</button>
+                <button class="basic_button" onclick={publish}>{"Publish"}</button>
+            </div>
         </div>
     }
 }

@@ -344,7 +344,7 @@ p {
 
 }
 
-@media (min-width: 1023px) {
+@media (min-width: 1460px) {
   .gallery {
     grid-template-columns: 1fr 1fr 1fr 1fr !important;
   }
@@ -383,6 +383,12 @@ p {
 
 .publish.panel > input:focus {
   box-shadow: var(--box-shadow);
+}
+
+.publish_buttons {
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
 }
 
 /*single image page*/
