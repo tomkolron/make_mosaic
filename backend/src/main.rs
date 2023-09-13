@@ -1,17 +1,11 @@
-use actix_files::NamedFile;
-use actix_multipart::Multipart;
-use actix_web::web::PayloadConfig;
 use actix_web::{get, post, web, App, HttpResponse, HttpServer, Responder};
 use base64_light::*;
-use futures_util::StreamExt as _;
 use image::EncodableLayout;
-use jpeg_decoder::Decoder;
 use mysql::prelude::*;
 use mysql::*;
 use serde::{Deserialize, Serialize};
 use std::error::Error;
 use std::fs;
-use std::io::Write;
 
 #[derive(Debug, PartialEq, Eq, Serialize)]
 struct Image {
@@ -22,8 +16,10 @@ struct Image {
 
 #[get("/api/imgs")]
 async fn get_imgs() -> Result<String, Box<dyn Error>> {
-    let url = "mysql://user:password@localhost:3306/imgs";
-    let pool = Pool::new(url)?;
+    dotenv::from_filename(".env")?;
+    let url: String = dotenv::var("DB_URL")?;
+
+    let pool = Pool::new(url.as_str())?;
     let mut conn = pool.get_conn()?;
     let imgs = conn.query_map("SELECT * from imgs", |(id, title, path)| Image {
         id,
@@ -33,12 +29,6 @@ async fn get_imgs() -> Result<String, Box<dyn Error>> {
     Ok(serde_json::to_string(&imgs).unwrap())
 }
 
-// #[get("/api/img/{img}")]
-// async fn img(img: web::Path<String>) -> impl Responder {
-//     let path: PathBuf = format!("./gallery/{}", img).parse().unwrap();
-//     NamedFile::open(path).unwrap()
-// }
-//
 #[derive(Deserialize)]
 struct UploadData {
     title: String,
@@ -79,8 +69,10 @@ async fn upload(data: web::Json<UploadData>) -> Result<HttpResponse, Box<dyn Err
     let img = image::load_from_memory(bytes.as_bytes())?;
     img.save(format!("{}{}.jpg", GALLERY_PATH, file_number))?;
 
-    let url = "mysql://user:password@localhost:3306/imgs";
-    let pool = Pool::new(url)?;
+    dotenv::from_filename(".env")?;
+    let url: String = dotenv::var("DB_URL")?;
+
+    let pool = Pool::new(url.as_str())?;
     let mut conn = pool.get_conn()?;
     let _upload: Vec<String> = conn.exec(
         r"INSERT INTO imgs (title, path)
