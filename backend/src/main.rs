@@ -1,4 +1,5 @@
-use actix_web::{get, post, web, App, HttpResponse, HttpServer, Responder};
+use actix_web::{get, post, web, web::scope, App, HttpResponse, HttpServer};
+use actix_web_lab::web::spa;
 use base64_light::*;
 use image::EncodableLayout;
 use mysql::prelude::*;
@@ -14,7 +15,7 @@ struct Image {
     path: String,
 }
 
-#[get("/api/imgs")]
+#[get("/imgs")]
 async fn get_imgs() -> Result<String, Box<dyn Error>> {
     dotenv::from_filename(".env")?;
     let url: String = dotenv::var("DB_URL")?;
@@ -35,9 +36,9 @@ struct UploadData {
     base64: String,
 }
 
-const GALLERY_PATH: &str = "../frontend/assets/gallery/";
+const GALLERY_PATH: &str = "./www/assets/gallery/";
 
-#[post("/api/upload")]
+#[post("/upload")]
 async fn upload(data: web::Json<UploadData>) -> Result<HttpResponse, Box<dyn Error>> {
     let title = data.title.to_string();
     let base64 = data
@@ -91,10 +92,16 @@ async fn main() -> std::io::Result<()> {
     HttpServer::new(|| {
         App::new()
             .app_data(web::JsonConfig::default().limit(10000000))
-            .service(get_imgs)
-            .service(upload)
+            .service(scope("/api").service(get_imgs).service(upload))
+            .service(
+                spa()
+                    .index_file("./www/index.html")
+                    .static_resources_mount("/")
+                    .static_resources_location("./www/")
+                    .finish(),
+            )
     })
-    .bind(("127.0.0.1", 8000))?
+    .bind(("0.0.0.0", 8000))?
     .run()
     .await
 }
