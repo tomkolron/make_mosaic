@@ -6,10 +6,10 @@ services:
        - ./db/db_data:/var/lib/mysql
      restart: always
      environment:
-       MYSQL_ROOT_PASSWORD: password
+       MYSQL_ROOT_PASSWORD: ${DB_PASS}
        MYSQL_DATABASE: imgs
-       MYSQL_USER: user
-       MYSQL_PASSWORD: password
+       MYSQL_USER: ${DB_USER}
+       MYSQL_PASSWORD: ${DB_PASS}
      ports:
        - '3306:3306'
    wasm:
