@@ -17,7 +17,6 @@ struct Image {
 
 #[get("/imgs")]
 async fn get_imgs() -> Result<String, Box<dyn Error>> {
-    dotenv::from_filename(".env")?;
     let url: String = dotenv::var("DB_URL")?;
 
     let pool = Pool::new(url.as_str())?;
@@ -62,19 +61,19 @@ async fn upload(data: web::Json<UploadData>) -> Result<HttpResponse, Box<dyn Err
                 .unwrap()
         })
         .max()
-        .unwrap()
+        .unwrap_or(-1)
         + 1;
 
     let bytes = base64_decode(&base64);
 
-    let img = image::load_from_memory(bytes.as_bytes())?;
-    img.save(format!("{}{}.jpg", GALLERY_PATH, file_number))?;
+    let img = image::load_from_memory(bytes.as_bytes()).unwrap();
+    img.save(format!("{}{}.jpg", GALLERY_PATH, file_number))
+        .unwrap();
 
-    dotenv::from_filename(".env")?;
     let url: String = dotenv::var("DB_URL")?;
 
-    let pool = Pool::new(url.as_str())?;
-    let mut conn = pool.get_conn()?;
+    let pool = Pool::new(url.as_str()).unwrap();
+    let mut conn = pool.get_conn().unwrap();
     let _upload: Vec<String> = conn.exec(
         r"INSERT INTO imgs (title, path)
             VALUES (:title, :path)",
@@ -101,7 +100,7 @@ async fn main() -> std::io::Result<()> {
                     .finish(),
             )
     })
-    .bind(("0.0.0.0", 8000))?
+    .bind(("0.0.0.0", 80))?
     .run()
     .await
 }
