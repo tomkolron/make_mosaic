@@ -7,8 +7,8 @@
 
 /backend/target
 /backend/Cargo.lock
-/backend/.env
 /backend/www
 
 /db/db_data
 
+.env
