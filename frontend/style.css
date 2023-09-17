@@ -85,6 +85,7 @@ body {
   margin-bottom: 20px !important;
 }
 
+
 .control.panel {
   margin-top: 20px;
   justify-content: space-around;
@@ -265,6 +266,14 @@ p {
 }
 
 .output_container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  width: 100%;
+}
+
+.output_container > .row {
   display: flex;
   align-items: center;
   justify-content: space-evenly;
