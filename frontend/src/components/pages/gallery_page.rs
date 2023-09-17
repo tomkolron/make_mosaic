@@ -3,7 +3,7 @@ use crate::components::*;
 use crate::errors::specified_error;
 use crate::Image;
 use reqwasm::http::{Method, Request};
-use web_sys::{window, Document, Window};
+use web_sys::{window, Window};
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
