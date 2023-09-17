@@ -1,7 +1,7 @@
 use yew_router::prelude::*;
 
 mod components;
-use components::{CreatePage, GalleryPage, GalleryPageProps};
+use components::{CreatePage, GalleryPage, GalleryPageProps, NotFoundPage};
 
 mod img_utils;
 
@@ -25,6 +25,9 @@ pub enum Route {
     Gallery,
     #[at("/gallery/:id")]
     GalleryPage { id: String },
+    #[not_found]
+    #[at("/404")]
+    NotFound,
 }
 
 fn switch(routes: Route) -> Html {
@@ -37,6 +40,7 @@ fn switch(routes: Route) -> Html {
                 <GalleryPage ..id />
             }
         }
+        Route::NotFound => html! { <NotFoundPage /> },
     }
 }
 
