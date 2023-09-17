@@ -14,7 +14,7 @@ pub struct MosaicProps {
     pub resize_size: String,
     pub dataset: Dataset,
     pub tile_size: u32,
-    pub img: Callback<String>,
+    pub output_img_handler: Callback<String>,
 }
 
 #[derive(Clone, PartialEq)]
@@ -78,7 +78,7 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
     let dataset = props.dataset.clone();
     let resize_size = props.resize_size.clone();
     let tile_size = props.tile_size;
-    let output_img_prop = props.img.clone();
+    let output_img_prop = props.output_img_handler.clone();
 
     let create_mosaic = move |_| {
         let dataset = dataset.clone();
@@ -90,23 +90,28 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
 
         remove_errors(&document);
 
-        let input_img = Document::query_selector(&document, ".base64_decoder")
+        let input_img_raw = Document::query_selector(&document, ".base64_decoder")
             .unwrap()
             .unwrap()
-            .inner_html()
-            .replace("data:image/png;base64,", "")
-            .replace("data:image/jpeg;base64,", "");
+            .inner_html();
+        let input_img = input_img_raw.split(',').collect::<Vec<&str>>();
+        let input_img = input_img.last();
 
-        if input_img.is_empty() {
+        if input_img.is_none() || input_img.unwrap().is_empty() {
             return specified_error(&document, String::from("First upload a valid image"));
         }
 
-        let output_img = match calculate_mosaic(dataset, resize_size, input_img, tile_size) {
+        let output_img = match calculate_mosaic(
+            dataset,
+            resize_size,
+            input_img.unwrap().to_string(),
+            tile_size,
+        ) {
             Ok(img) => img,
-            Err(_) => return unkown_error(document),
+            Err(_) => {
+                return unkown_error(document);
+            }
         };
-
-        output_img_prop.emit(output_img.clone());
 
         let time: f32 = (Local::now() - start_time).num_milliseconds() as f32 / 1000.;
 
@@ -114,6 +119,8 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
             .unwrap()
             .unwrap()
             .set_inner_html(&format!("took: {}s", &time));
+
+        output_img_prop.emit(output_img.clone());
     };
 
     html! {
