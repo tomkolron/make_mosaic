@@ -1,12 +1,19 @@
 use actix_web::{get, post, web, web::scope, App, HttpResponse, HttpServer};
 use actix_web_lab::web::spa;
 use base64_light::*;
+use clap::Parser;
 use image::EncodableLayout;
 use mysql::prelude::*;
 use mysql::*;
 use serde::{Deserialize, Serialize};
 use std::error::Error;
 use std::fs;
+
+#[derive(Parser, Debug)]
+struct Args {
+    #[arg(short, long, default_value_t = String::from("false"))]
+    dev: String,
+}
 
 #[derive(Debug, PartialEq, Eq, Serialize)]
 struct Image {
@@ -88,6 +95,24 @@ async fn upload(data: web::Json<UploadData>) -> Result<HttpResponse, Box<dyn Err
 
 #[actix_web::main] // or #[tokio::main]
 async fn main() -> std::io::Result<()> {
+    let args = Args::parse();
+    let dev = match args.dev.as_str().to_lowercase().as_str() {
+        "false" => false,
+        "true" => true,
+        _ => panic!("Invalid dev argument"),
+    };
+
+    if dev {
+        return HttpServer::new(|| {
+            App::new()
+                .app_data(web::JsonConfig::default().limit(10000000))
+                .service(scope("/api").service(get_imgs).service(upload))
+        })
+        .bind(("0.0.0.0", 8000))?
+        .run()
+        .await;
+    }
+
     HttpServer::new(|| {
         App::new()
             .app_data(web::JsonConfig::default().limit(10000000))
