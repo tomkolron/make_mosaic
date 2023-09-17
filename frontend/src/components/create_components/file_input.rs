@@ -26,8 +26,14 @@ pub fn file_input() -> Html {
 
         input_file.set_inner_html(&value.name());
 
-        let reader = FileReader::new().unwrap();
+        if !"image/jpegimage/jpgimage/pngimage/tiff".contains(&value.type_()) {
+            specified_error(
+                &document,
+                "unsupported image type use jpeg, png or tiff".to_string(),
+            );
+        }
 
+        let reader = FileReader::new().unwrap();
         reader.read_as_data_url(&value).unwrap();
 
         let function = Function::new_with_args(
