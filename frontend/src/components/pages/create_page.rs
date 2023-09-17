@@ -1,12 +1,12 @@
 use crate::components::create_components::*;
 use crate::components::*;
 use crate::errors::specified_error;
-use crate::img_utils::base64_to_img;
+use crate::img_utils::{base64_to_img, resize_img};
 use hex::decode;
 use image::{ImageBuffer, Rgb};
 use reqwasm::http::{Method, Request};
 use std::{error::Error, io::ErrorKind};
-use web_sys::{window, Window};
+use web_sys::{window, Document, Window};
 use yew::prelude::*;
 
 async fn get_dataset(dataset_name: String) -> Result<Dataset, Box<dyn Error>> {
@@ -27,11 +27,10 @@ async fn get_dataset(dataset_name: String) -> Result<Dataset, Box<dyn Error>> {
         .await?
         .split('\n')
         .map(|line| {
-            let line_split = line.split('|').collect::<Vec<&str>>();
-            let hex = line_split[0];
+            let (hex, base64) = line.split_at(6);
             let rgb = decode(hex).unwrap();
             let color = [rgb[0], rgb[1], rgb[2]];
-            let img = base64_to_img(line_split[1]).unwrap();
+            let img = base64_to_img(&base64.replace('|', "")).unwrap();
             (color, img)
         })
         .unzip();
@@ -52,15 +51,16 @@ pub fn create_page() -> Html {
         colors: vec![],
         imgs: vec![],
     });
+    let window: Window = window().unwrap();
+    let document = window.document().unwrap();
     let dataset_clone = dataset.clone();
     {
         let dataset = dataset.clone();
+        let document = document.clone();
         use_effect_with_deps(
             move |_| {
                 let dataset = dataset.clone();
                 wasm_bindgen_futures::spawn_local(async move {
-                    let window: Window = window().unwrap();
-                    let document = window.document().unwrap();
                     let data = match get_dataset("emojis".to_string()).await {
                         Ok(data) => data,
                         Err(_) => {
@@ -81,9 +81,8 @@ pub fn create_page() -> Html {
 
     let dataset_name = Callback::from(move |value: String| {
         let dataset = dataset.clone();
+        let document = document.clone();
         wasm_bindgen_futures::spawn_local(async move {
-            let window: Window = window().unwrap();
-            let document = window.document().unwrap();
             let data = match get_dataset(value.to_string()).await {
                 Ok(data) => data,
                 Err(_) => {
@@ -96,7 +95,7 @@ pub fn create_page() -> Html {
 
     let resize_select = Callback::from(move |value: String| resize_size.set(value));
 
-    let img = Callback::from(move |value: String| {
+    let output_img_handler = Callback::from(move |value: String| {
         output_img.set(Some(value));
     });
 
@@ -104,7 +103,7 @@ pub fn create_page() -> Html {
         resize_size: resize_size_clone.to_string(),
         dataset: (*dataset_clone).clone(),
         tile_size,
-        img,
+        output_img_handler,
     };
 
     let open_publish_popup = Callback::from(move |_| {
