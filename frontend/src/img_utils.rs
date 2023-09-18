@@ -45,7 +45,7 @@ pub fn img_to_base64(img: DynamicImage) -> String {
     )
     .unwrap();
     let res_base64 = base64_encode_bytes(&img_bytes);
-    format!("data:image/png;base64,{}", res_base64)
+    format!("data:image/jpeg;base64,{}", res_base64)
 }
 
 pub fn base64_to_img(base64_img: &str) -> Option<ImageBuffer<Rgb<u8>, Vec<u8>>> {

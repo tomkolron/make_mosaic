@@ -26,12 +26,16 @@ async fn get_dataset(dataset_name: String) -> Result<Dataset, Box<dyn Error>> {
         .text()
         .await?
         .split('\n')
-        .map(|line| {
+        .filter_map(|line| {
+            if line.is_empty() {
+                return None;
+            }
             let (hex, base64) = line.split_at(6);
             let rgb = decode(hex).unwrap();
             let color = [rgb[0], rgb[1], rgb[2]];
-            let img = base64_to_img(&base64.replace('|', "")).unwrap();
-            (color, img)
+            let base64 = format!("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQ{}", base64);
+            let img = base64_to_img(base64.as_str()).unwrap();
+            Some((color, img))
         })
         .unzip();
 
