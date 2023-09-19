@@ -1,7 +1,6 @@
 use crate::img_utils::{base64_to_img, get_wanted_color, img_to_base64, resize_img};
 use image::{imageops, DynamicImage, ImageBuffer, Rgb, RgbImage};
-use std::collections::hash_map::Entry;
-use std::collections::HashMap;
+use std::collections::{hash_map::Entry, HashMap};
 use yew::prelude::*;
 
 use crate::errors::{remove_errors, specified_error, unkown_error};
@@ -17,9 +16,9 @@ pub struct MosaicProps {
     pub output_img_handler: Callback<String>,
 }
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone, PartialEq, Default)]
 pub struct Dataset {
-    pub colors: Vec<[u8; 3]>,
+    pub colors: Vec<Rgb<u8>>,
     pub imgs: Vec<ImageBuffer<Rgb<u8>, Vec<u8>>>,
 }
 
@@ -42,7 +41,7 @@ fn calculate_mosaic(
     // create empty image for mosaic
     let mut output_image = RgbImage::new(resize_size_int * tile_size, resize_size_int * tile_size);
 
-    let mut cached_imgs: HashMap<&Rgb<u8>, image::ImageBuffer<Rgb<u8>, Vec<u8>>> = HashMap::new();
+    let mut cached_imgs: HashMap<&Rgb<u8>, &image::ImageBuffer<Rgb<u8>, Vec<u8>>> = HashMap::new();
 
     // mosaic loop
     for (x, y, pixel) in input_img_resized.enumerate_pixels() {
@@ -51,14 +50,14 @@ fn calculate_mosaic(
 
         match cached_imgs.entry(pixel) {
             Entry::Occupied(e) => {
-                imageops::overlay(&mut output_image, e.get(), tile_x, tile_y);
+                imageops::overlay(&mut output_image, *e.get(), tile_x, tile_y);
             }
             Entry::Vacant(_) => {
                 let img_index = get_wanted_color(pixel, &dataset.colors);
 
-                let tile_img = dataset.imgs[img_index].to_owned();
+                let tile_img = &dataset.imgs[img_index];
 
-                imageops::overlay(&mut output_image, &tile_img, tile_x, tile_y);
+                imageops::overlay(&mut output_image, tile_img, tile_x, tile_y);
                 cached_imgs.insert(pixel, tile_img);
             }
         };
