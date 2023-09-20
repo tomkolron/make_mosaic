@@ -1,16 +1,24 @@
+use wasm_bindgen::JsCast;
 use web_sys::{window, Document};
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
 pub struct OutputImageProps {
     pub img: Option<String>,
+    pub small: Option<bool>,
 }
 
 #[function_component(OutputImage)]
 pub fn output_image(props: &OutputImageProps) -> Html {
+    let img = props.img.to_owned();
+    let small = props.small;
+
     let handle_img_fullscreen = move |_| {
         let window = window().unwrap();
         let document = window.document().unwrap();
+        if small.is_some() && small.unwrap() {
+            return;
+        }
 
         let img = Document::query_selector(&document, ".img.loaded").unwrap();
         if img.is_none() {
@@ -51,18 +59,23 @@ pub fn output_image(props: &OutputImageProps) -> Html {
         }
     };
 
-    let img = props.img.to_owned();
+    let img_error = Callback::from(move |e: Event| {
+        e.target()
+            .unwrap()
+            .unchecked_into::<web_sys::Element>()
+            .set_attribute("style", "display: none;")
+            .unwrap();
+    });
 
     html! {
         <>
             <div class="mask"></div>
             if img.is_some() {
                 <div class="img loaded" onclick={handle_img_fullscreen}>
-                    <img src={img.unwrap()}/>
+                    <img src={img.unwrap()} onerror={img_error}/>
                 </div>
             }else {
-                <div class="img" onclick={handle_img_fullscreen} style="">
-                    <div class="loading_anim hidden"></div>
+                <div class="img">
                 </div>
             }
         </>
