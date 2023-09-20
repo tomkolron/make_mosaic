@@ -11,9 +11,12 @@ pub fn output_image(props: &OutputImageProps) -> Html {
     let handle_img_fullscreen = move |_| {
         let window = window().unwrap();
         let document = window.document().unwrap();
-        let img = Document::query_selector(&document, ".img")
-            .unwrap()
-            .unwrap();
+
+        let img = Document::query_selector(&document, ".img.loaded").unwrap();
+        if img.is_none() {
+            return;
+        }
+        let img = img.unwrap();
         let mask = Document::query_selector(&document, ".mask")
             .unwrap()
             .unwrap();
@@ -21,32 +24,30 @@ pub fn output_image(props: &OutputImageProps) -> Html {
             .unwrap()
             .unwrap();
 
-        if img.get_attribute("style").unwrap() != "" {
-            let screen_size = (body.client_width(), body.client_height());
-            if Document::query_selector(&document, ".fullscreen")
-                .unwrap()
-                .is_none()
-            {
-                match screen_size {
-                    s if s.0 > s.1 => {
-                        mask.set_class_name("mask fullscreen h");
-                        img.set_class_name("img loaded fullscreen h");
-                    }
-                    s if s.0 < s.1 => {
-                        mask.set_class_name("mask fullscreen v");
-                        img.set_class_name("img loaded fullscreen v");
-                    }
-                    _ => {
-                        mask.set_class_name("mask fullscreen");
-                        img.set_class_name("img loaded fullscreen");
-                    }
+        let screen_size = (body.client_width(), body.client_height());
+        if Document::query_selector(&document, ".fullscreen")
+            .unwrap()
+            .is_none()
+        {
+            match screen_size {
+                s if s.0 > s.1 => {
+                    mask.set_class_name("mask fullscreen h");
+                    img.set_class_name("img loaded fullscreen h");
                 }
-                body.set_class_name("fullscreen");
-            } else {
-                mask.set_class_name("mask");
-                img.set_class_name("img loaded");
-                body.set_class_name("");
+                s if s.0 < s.1 => {
+                    mask.set_class_name("mask fullscreen v");
+                    img.set_class_name("img loaded fullscreen v");
+                }
+                _ => {
+                    mask.set_class_name("mask fullscreen");
+                    img.set_class_name("img loaded fullscreen");
+                }
             }
+            body.set_class_name("fullscreen");
+        } else {
+            mask.set_class_name("mask");
+            img.set_class_name("img loaded");
+            body.set_class_name("");
         }
     };
 
@@ -56,8 +57,11 @@ pub fn output_image(props: &OutputImageProps) -> Html {
         <>
             <div class="mask"></div>
             if img.is_some() {
-                <div class="img loaded" onclick={handle_img_fullscreen} style={format!("background: url({})", img.unwrap())}>
-                    <div class="loading_anim hidden"></div>
+                //<div class="img loaded" onclick={handle_img_fullscreen} style={format!("background: url({})", img.unwrap())}>
+                //    <div class="loading_anim hidden"></div>
+                //</div>
+                <div class="img loaded" onclick={handle_img_fullscreen}>
+                    <img src={img.unwrap()}/>
                 </div>
             }else {
                 <div class="img" onclick={handle_img_fullscreen} style="">
