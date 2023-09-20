@@ -6,6 +6,7 @@ use yew::prelude::*;
 use crate::errors::{remove_errors, specified_error, unkown_error};
 
 use chrono::offset::Local;
+use kd_tree::KdIndexTree3;
 use web_sys::{window, Document, Window};
 
 #[derive(Properties, PartialEq)]
@@ -18,12 +19,13 @@ pub struct MosaicProps {
 
 #[derive(Clone, PartialEq, Default)]
 pub struct Dataset {
-    pub colors: Vec<Rgb<u8>>,
+    pub colors: Vec<[i32; 3]>,
     pub imgs: Vec<ImageBuffer<Rgb<u8>, Vec<u8>>>,
 }
 
 fn calculate_mosaic(
-    dataset: Dataset,
+    dataset: &Dataset,
+    tree: KdIndexTree3<[i32; 3]>,
     resize_size: String,
     input_img: String,
     tile_size: u32,
@@ -53,7 +55,8 @@ fn calculate_mosaic(
                 imageops::overlay(&mut output_image, *e.get(), tile_x, tile_y);
             }
             Entry::Vacant(_) => {
-                let img_index = get_wanted_color(pixel, &dataset.colors);
+                let img_index = get_wanted_color(&[pixel[0], pixel[1], pixel[2]], tree.clone());
+                // let img_index = get_wanted_color(&[pixel[0], pixel[1], pixel[2]], &dataset.colors);
 
                 let tile_img = &dataset.imgs[img_index];
 
@@ -100,8 +103,11 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
             return specified_error(&document, String::from("First upload a valid image"));
         }
 
+        let tree = KdIndexTree3::build(&dataset.colors);
+
         let output_img = match calculate_mosaic(
-            dataset,
+            &dataset,
+            tree,
             resize_size,
             input_img.unwrap().to_string(),
             tile_size,

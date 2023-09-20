@@ -4,7 +4,9 @@ use crate::errors::specified_error;
 use crate::img_utils::{base64_to_img, resize_img};
 use hex::decode;
 use image::{ImageBuffer, Rgb};
+use kd_tree::KdIndexTree3;
 use reqwasm::http::{Method, Request};
+use std::rc::Rc;
 use std::{error::Error, io::ErrorKind};
 use web_sys::{window, Window};
 use yew::prelude::*;
@@ -22,7 +24,7 @@ async fn get_dataset(dataset_name: String) -> Result<Dataset, Box<dyn Error>> {
         )));
     }
 
-    let (colors, imgs): (Vec<Rgb<u8>>, Vec<ImageBuffer<Rgb<u8>, Vec<u8>>>) = data
+    let (colors, imgs): (Vec<[i32; 3]>, Vec<ImageBuffer<Rgb<u8>, Vec<u8>>>) = data
         .text()
         .await?
         .split('\n')
@@ -32,7 +34,7 @@ async fn get_dataset(dataset_name: String) -> Result<Dataset, Box<dyn Error>> {
             }
             let (hex, base64) = line.split_at(6);
             let rgb = decode(hex).unwrap();
-            let color = Rgb([rgb[0], rgb[1], rgb[2]]);
+            let color = [rgb[0] as i32, rgb[1] as i32, rgb[2] as i32];
             let base64 = format!("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQ{}", base64);
             let img = base64_to_img(base64.as_str()).unwrap();
             Some((color, img))

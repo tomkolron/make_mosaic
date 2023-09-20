@@ -3,6 +3,7 @@ use image::{
     imageops::FilterType, DynamicImage, EncodableLayout, GenericImageView, ImageOutputFormat,
 };
 use image::{ImageBuffer, Rgb};
+use kd_tree::KdIndexTree3;
 use num::abs;
 use std::io::Cursor;
 
@@ -57,24 +58,34 @@ pub fn base64_to_img(base64_img: &str) -> Option<ImageBuffer<Rgb<u8>, Vec<u8>>> 
 }
 
 // Takes a Rgba color and a vector of colors and returns the closest color to the to the single Rgba value
-pub fn get_wanted_color(wanted_color: &Rgb<u8>, colors: &[Rgb<u8>]) -> usize {
-    let mut min_distance: (usize, i32) = (0, 0);
 
-    for (i, color) in colors.iter().enumerate() {
-        let distance = get_color_distance(wanted_color, color);
-
-        if distance <= 20 {
-            return i;
-        }
-        if i == 0 || min_distance.1 > distance {
-            min_distance = (i, distance);
-        }
-    }
-    min_distance.0
+pub fn get_wanted_color(wanted_color: &[u8; 3], tree: KdIndexTree3<[i32; 3]>) -> usize {
+    let wanted_color = [
+        wanted_color[0] as i32,
+        wanted_color[1] as i32,
+        wanted_color[2] as i32,
+    ];
+    *tree.nearest(&wanted_color).unwrap().item
 }
 
-fn get_color_distance(color_one: &Rgb<u8>, color_two: &Rgb<u8>) -> i32 {
-    abs(color_one[0] as i32 - color_two[0] as i32)
-        + abs(color_one[1] as i32 - color_two[1] as i32)
-        + abs(color_one[2] as i32 - color_two[2] as i32)
-}
+// pub fn get_wanted_color(wanted_color: &[u8; 3], colors: &[[i32; 3]]) -> usize {
+//     let mut min_distance: (usize, i32) = (0, 0);
+//
+//     for (i, color) in colors.iter().enumerate() {
+//         let distance = get_color_distance(wanted_color, color);
+//
+//         // if distance <= 20 {
+//         //     return i;
+//         // }
+//         if i == 0 || min_distance.1 > distance {
+//             min_distance = (i, distance);
+//         }
+//     }
+//     min_distance.0
+// }
+//
+// fn get_color_distance(color_one: &[u8; 3], color_two: &[i32; 3]) -> i32 {
+//     abs(color_one[0] as i32 - color_two[0])
+//         + abs(color_one[1] as i32 - color_two[1])
+//         + abs(color_one[2] as i32 - color_two[2])
+// }
