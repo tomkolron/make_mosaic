@@ -1,6 +1,5 @@
 use crate::components::create_components::OutputImage;
 use crate::Image;
-use web_sys::{window, Document, Window};
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
