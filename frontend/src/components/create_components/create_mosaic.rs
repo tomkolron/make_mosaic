@@ -55,7 +55,7 @@ fn calculate_mosaic(
                 imageops::overlay(&mut output_image, *e.get(), tile_x, tile_y);
             }
             Entry::Vacant(_) => {
-                let img_index = get_wanted_color(&[pixel[0], pixel[1], pixel[2]], tree.clone());
+                let img_index = get_wanted_color(&[pixel[0], pixel[1], pixel[2]], &tree);
                 // let img_index = get_wanted_color(&[pixel[0], pixel[1], pixel[2]], &dataset.colors);
 
                 let tile_img = &dataset.imgs[img_index];
