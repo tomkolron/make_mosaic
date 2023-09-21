@@ -1,5 +1,5 @@
-use crate::components::create_components::OutputImage;
-use crate::Image;
+use crate::components::DisplayImg;
+use common::Image;
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
@@ -19,7 +19,7 @@ pub fn gallery(props: &GalleryProps) -> Html {
                 <div class="gallery_img panel">
                     <p class="title">{img.title.to_owned()}</p>
                     <a href={format!("/gallery/{}", img.id)}>
-                        <OutputImage img={format!("/assets/gallery/{}",img.path)} small={true} />
+                        <DisplayImg img={format!("/assets/gallery/{}",img.path)} small={true} />
                     </a>
                 </div>
             }

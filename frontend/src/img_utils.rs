@@ -4,10 +4,9 @@ use image::{
 };
 use image::{ImageBuffer, Rgb};
 use kd_tree::KdTree3;
-use num::abs;
 use std::io::Cursor;
 
-// Takes and image and a 2 u32 vector and returns a base64 string of the resized image
+// Takes and image and a 2 u32 vector and returns the resized image
 pub fn resize_img(img: DynamicImage, output_size: u32) -> ImageBuffer<image::Rgb<u8>, Vec<u8>> {
     let mut resize_size = (output_size, output_size);
     if img.dimensions().0 > img.dimensions().1 {
@@ -67,25 +66,3 @@ pub fn get_wanted_color(wanted_color: &[u8; 3], tree: &KdTree3<[i32; 3]>) -> [i3
     ];
     *tree.nearest(&wanted_color).unwrap().item
 }
-
-// pub fn get_wanted_color(wanted_color: &[u8; 3], colors: &[[i32; 3]]) -> usize {
-//     let mut min_distance: (usize, i32) = (0, 0);
-//
-//     for (i, color) in colors.iter().enumerate() {
-//         let distance = get_color_distance(wanted_color, color);
-//
-//         // if distance <= 20 {
-//         //     return i;
-//         // }
-//         if i == 0 || min_distance.1 > distance {
-//             min_distance = (i, distance);
-//         }
-//     }
-//     min_distance.0
-// }
-//
-// fn get_color_distance(color_one: &[u8; 3], color_two: &[i32; 3]) -> i32 {
-//     abs(color_one[0] as i32 - color_two[0])
-//         + abs(color_one[1] as i32 - color_two[1])
-//         + abs(color_one[2] as i32 - color_two[2])
-// }

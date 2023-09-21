@@ -1,7 +1,7 @@
 use crate::components::create_components::*;
 use crate::components::*;
 use crate::errors::specified_error;
-use crate::img_utils::{base64_to_img, resize_img};
+use crate::img_utils::base64_to_img;
 use hex::decode;
 use image::{ImageBuffer, Rgb};
 use reqwasm::http::{Method, Request};
@@ -52,8 +52,7 @@ pub fn create_page() -> Html {
     let publish_popup_clone = publish_popup.clone();
     let publish_popup_clone_clone = publish_popup_clone.clone();
 
-    let dataset: UseStateHandle<HashMap<[i32; 3], ImageBuffer<Rgb<u8>, Vec<u8>>>> =
-        use_state(|| HashMap::new());
+    let dataset: UseStateHandle<Dataset> = use_state(HashMap::new);
     let dataset_clone = dataset.clone();
     let window: Window = window().unwrap();
     let document = window.document().unwrap();

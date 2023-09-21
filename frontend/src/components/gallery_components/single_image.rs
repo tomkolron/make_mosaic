@@ -1,5 +1,5 @@
-use crate::components::create_components::OutputImage;
-use crate::Image;
+use crate::components::DisplayImg;
+use common::Image;
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
@@ -30,7 +30,7 @@ pub fn single_image(props: &SingleImageProps) -> Html {
     }else {
         <div class="img_container panel">
             <p class="title">{image.unwrap().title.to_owned()}</p>
-            <OutputImage img={format!("/assets/gallery/{}",image.unwrap().path.to_owned())} />
+            <DisplayImg img={format!("/assets/gallery/{}",image.unwrap().path.to_owned())} />
         </div>
     }
     </div>

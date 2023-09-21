@@ -137,6 +137,12 @@ body {
   background-size: cover !important;
   border: 5px solid var(--border-color);
   transition: .25s box-shadow;
+  overflow: hidden;
+}
+
+.img > img {
+  width: 100%;
+  height: 100%;
 }
 
 .img.loaded:hover {
@@ -164,6 +170,8 @@ body.fullscreen {
   left: 50%;
   border-radius: 0 !important;
   transform: translate(-50%, -50%);
+  border: none;
+  box-shadow: none !important;
 }
 
 
@@ -463,6 +471,7 @@ p {
 
 .gallery_img .img:hover {
   transform: scale(1.1);
+  box-shadow: none;
 }
 
 

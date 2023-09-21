@@ -3,13 +3,13 @@ use web_sys::{window, Document};
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
-pub struct OutputImageProps {
+pub struct DisplayImgProps {
     pub img: Option<String>,
     pub small: Option<bool>,
 }
 
-#[function_component(OutputImage)]
-pub fn output_image(props: &OutputImageProps) -> Html {
+#[function_component(DisplayImg)]
+pub fn display_img(props: &DisplayImgProps) -> Html {
     let img = props.img.to_owned();
     let small = props.small;
 
@@ -75,24 +75,9 @@ pub fn output_image(props: &OutputImageProps) -> Html {
                     <img src={img.unwrap()} onerror={img_error}/>
                 </div>
             }else {
-                <div class="img">
+                <div class="img not_found">
                 </div>
             }
         </>
-    }
-}
-
-pub fn set_img_loading(document: &Document, state: bool) {
-    let loading_wrap = Document::query_selector(document, ".loading_anim")
-        .unwrap()
-        .unwrap();
-
-    let output_img_div = Document::query_selector(document, ".img").unwrap().unwrap();
-    if state {
-        loading_wrap.set_class_name("loading_anim");
-        output_img_div.set_class_name("img loading");
-    } else {
-        loading_wrap.set_class_name("loading_anim hidden");
-        output_img_div.set_class_name("img");
     }
 }

@@ -1,7 +1,7 @@
 use crate::components::gallery_components::{Gallery, GalleryProps, SingleImage, SingleImageProps};
 use crate::components::*;
 use crate::errors::specified_error;
-use crate::Image;
+use common::Image;
 use reqwasm::http::{Method, Request};
 use web_sys::{window, Window};
 use yew::prelude::*;
@@ -24,7 +24,7 @@ async fn get_imgs() -> Result<Vec<Image>, Box<dyn std::error::Error>> {
 
 #[function_component(GalleryPage)]
 pub fn gallery_page(props: &GalleryPageProps) -> Html {
-    let images = use_state(|| Vec::new());
+    let images = use_state(Vec::new);
     {
         let images = images.clone();
         use_effect_with_deps(

@@ -5,21 +5,15 @@ use clap::Parser;
 use image::EncodableLayout;
 use mysql::prelude::*;
 use mysql::*;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use std::error::Error;
 use std::fs;
+use common::Image;
 
 #[derive(Parser, Debug)]
 struct Args {
     #[arg(short, long, default_value_t = String::from("false"))]
     dev: String,
-}
-
-#[derive(Debug, PartialEq, Eq, Serialize)]
-struct Image {
-    id: i32,
-    title: String,
-    path: String,
 }
 
 #[get("/imgs")]

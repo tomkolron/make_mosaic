@@ -1,9 +1,9 @@
-use crate::components::create_components::OutputImage;
+use crate::components::DisplayImg;
 use crate::errors::{remove_errors, specified_error, unkown_error};
 use reqwasm::http::{Method, Request};
 use wasm_bindgen::JsCast;
+use web_sys::window;
 use web_sys::HtmlInputElement;
-use web_sys::{window, Document};
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
@@ -81,7 +81,7 @@ pub fn publish_page(props: &PublishPanelProps) -> Html {
             <p>{"Publish your image"}</p>
             <input oninput={title_input} placeholder="Title" type="text"/>
             if let Some(img) = img.clone() {
-                <OutputImage {img} />
+                <DisplayImg {img} />
                 <p class="error"></p>
             } else {
                 <p class="error">{"Unkown error refresh page"}</p>

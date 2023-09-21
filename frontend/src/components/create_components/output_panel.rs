@@ -1,4 +1,4 @@
-use crate::components::create_components::OutputImage;
+use crate::components::DisplayImg;
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
@@ -12,7 +12,7 @@ pub fn output_panel(props: &OutputPanelProps) -> Html {
     html! {
         <div class="output panel">
             <p>{"Output image"}</p>
-            <OutputImage img={props.output_img.to_owned()} />
+            <DisplayImg img={props.output_img.to_owned()} />
             <div class="output_container">
                 <div class="row">
                     <div class="time"></div>
