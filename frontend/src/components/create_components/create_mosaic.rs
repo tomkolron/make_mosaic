@@ -6,8 +6,10 @@ use yew::prelude::*;
 use crate::errors::{remove_errors, specified_error, unkown_error};
 
 use chrono::offset::Local;
-use kd_tree::KdIndexTree3;
+use kd_tree::KdTree3;
 use web_sys::{window, Document, Window};
+
+pub type Dataset = HashMap<[i32; 3], ImageBuffer<Rgb<u8>, Vec<u8>>>;
 
 #[derive(Properties, PartialEq)]
 pub struct MosaicProps {
@@ -17,15 +19,9 @@ pub struct MosaicProps {
     pub output_img_handler: Callback<String>,
 }
 
-#[derive(Clone, PartialEq, Default)]
-pub struct Dataset {
-    pub colors: Vec<[i32; 3]>,
-    pub imgs: Vec<ImageBuffer<Rgb<u8>, Vec<u8>>>,
-}
-
 fn calculate_mosaic(
-    dataset: &Dataset,
-    tree: KdIndexTree3<[i32; 3]>,
+    dataset: &HashMap<[i32; 3], ImageBuffer<Rgb<u8>, Vec<u8>>>,
+    tree: KdTree3<[i32; 3]>,
     resize_size: String,
     input_img: String,
     tile_size: u32,
@@ -43,7 +39,7 @@ fn calculate_mosaic(
     // create empty image for mosaic
     let mut output_image = RgbImage::new(resize_size_int * tile_size, resize_size_int * tile_size);
 
-    let mut cached_imgs: HashMap<&Rgb<u8>, &image::ImageBuffer<Rgb<u8>, Vec<u8>>> = HashMap::new();
+    let mut cached_imgs: HashMap<&Rgb<u8>, [i32; 3]> = HashMap::new();
 
     // mosaic loop
     for (x, y, pixel) in input_img_resized.enumerate_pixels() {
@@ -52,16 +48,16 @@ fn calculate_mosaic(
 
         match cached_imgs.entry(pixel) {
             Entry::Occupied(e) => {
-                imageops::overlay(&mut output_image, *e.get(), tile_x, tile_y);
+                imageops::overlay(&mut output_image, &dataset[e.get()], tile_x, tile_y);
             }
             Entry::Vacant(_) => {
-                let img_index = get_wanted_color(&[pixel[0], pixel[1], pixel[2]], &tree);
+                let wanted_color = get_wanted_color(&[pixel[0], pixel[1], pixel[2]], &tree);
                 // let img_index = get_wanted_color(&[pixel[0], pixel[1], pixel[2]], &dataset.colors);
 
-                let tile_img = &dataset.imgs[img_index];
+                let tile_img = &dataset[&wanted_color];
 
                 imageops::overlay(&mut output_image, tile_img, tile_x, tile_y);
-                cached_imgs.insert(pixel, tile_img);
+                cached_imgs.insert(pixel, wanted_color);
             }
         };
     }
@@ -103,7 +99,7 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
             return specified_error(&document, String::from("First upload a valid image"));
         }
 
-        let tree = KdIndexTree3::build(&dataset.colors);
+        let tree = KdTree3::build(dataset.keys().cloned().collect::<Vec<[i32; 3]>>());
 
         let output_img = match calculate_mosaic(
             &dataset,

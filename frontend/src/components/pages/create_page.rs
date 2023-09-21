@@ -4,9 +4,8 @@ use crate::errors::specified_error;
 use crate::img_utils::{base64_to_img, resize_img};
 use hex::decode;
 use image::{ImageBuffer, Rgb};
-use kd_tree::KdIndexTree3;
 use reqwasm::http::{Method, Request};
-use std::rc::Rc;
+use std::collections::HashMap;
 use std::{error::Error, io::ErrorKind};
 use web_sys::{window, Window};
 use yew::prelude::*;
@@ -24,7 +23,7 @@ async fn get_dataset(dataset_name: String) -> Result<Dataset, Box<dyn Error>> {
         )));
     }
 
-    let (colors, imgs): (Vec<[i32; 3]>, Vec<ImageBuffer<Rgb<u8>, Vec<u8>>>) = data
+    let dataset: HashMap<[i32; 3], ImageBuffer<Rgb<u8>, Vec<u8>>> = data
         .text()
         .await?
         .split('\n')
@@ -39,9 +38,9 @@ async fn get_dataset(dataset_name: String) -> Result<Dataset, Box<dyn Error>> {
             let img = base64_to_img(base64.as_str()).unwrap();
             Some((color, img))
         })
-        .unzip();
+        .collect();
 
-    Ok(Dataset { colors, imgs })
+    Ok(dataset)
 }
 
 #[function_component(CreatePage)]
@@ -53,10 +52,11 @@ pub fn create_page() -> Html {
     let publish_popup_clone = publish_popup.clone();
     let publish_popup_clone_clone = publish_popup_clone.clone();
 
-    let dataset: UseStateHandle<Dataset> = use_state(|| Dataset::default());
+    let dataset: UseStateHandle<HashMap<[i32; 3], ImageBuffer<Rgb<u8>, Vec<u8>>>> =
+        use_state(|| HashMap::new());
+    let dataset_clone = dataset.clone();
     let window: Window = window().unwrap();
     let document = window.document().unwrap();
-    let dataset_clone = dataset.clone();
     {
         let dataset = dataset.clone();
         let document = document.clone();

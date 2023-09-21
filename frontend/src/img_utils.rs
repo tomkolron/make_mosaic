@@ -3,7 +3,7 @@ use image::{
     imageops::FilterType, DynamicImage, EncodableLayout, GenericImageView, ImageOutputFormat,
 };
 use image::{ImageBuffer, Rgb};
-use kd_tree::KdIndexTree3;
+use kd_tree::KdTree3;
 use num::abs;
 use std::io::Cursor;
 
@@ -59,7 +59,7 @@ pub fn base64_to_img(base64_img: &str) -> Option<ImageBuffer<Rgb<u8>, Vec<u8>>> 
 
 // Takes a Rgba color and a vector of colors and returns the closest color to the to the single Rgba value
 
-pub fn get_wanted_color(wanted_color: &[u8; 3], tree: &KdIndexTree3<[i32; 3]>) -> usize {
+pub fn get_wanted_color(wanted_color: &[u8; 3], tree: &KdTree3<[i32; 3]>) -> [i32; 3] {
     let wanted_color = [
         wanted_color[0] as i32,
         wanted_color[1] as i32,
