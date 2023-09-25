@@ -3,27 +3,16 @@ use crate::components::*;
 use crate::errors::specified_error;
 use crate::img_utils::base64_to_img;
 use hex::decode;
-use image::{ImageBuffer, Rgb};
 use reqwasm::http::{Method, Request};
-use std::collections::HashMap;
-use std::{error::Error, io::ErrorKind};
 use web_sys::{window, Window};
 use yew::prelude::*;
 
-async fn get_dataset(dataset_name: String) -> Result<Dataset, Box<dyn Error>> {
+async fn get_dataset(dataset_name: String) -> Result<Dataset, Box<dyn std::error::Error>> {
     let data = Request::new(&format!("/datasets/{}.txt", dataset_name))
         .method(Method::GET)
         .send()
         .await?;
-
-    if data.status() != 200 {
-        return Err(Box::new(std::io::Error::new(
-            ErrorKind::NotFound,
-            "Can't access backend",
-        )));
-    }
-
-    let dataset: HashMap<[i32; 3], ImageBuffer<Rgb<u8>, Vec<u8>>> = data
+    Ok(data
         .text()
         .await?
         .split('\n')
@@ -38,9 +27,7 @@ async fn get_dataset(dataset_name: String) -> Result<Dataset, Box<dyn Error>> {
             let img = base64_to_img(base64.as_str()).unwrap();
             Some((color, img))
         })
-        .collect();
-
-    Ok(dataset)
+        .collect::<Dataset>())
 }
 
 #[function_component(CreatePage)]
@@ -48,12 +35,16 @@ pub fn create_page() -> Html {
     let output_img: UseStateHandle<Option<String>> = use_state(|| None);
     let output_img_clone = output_img.clone();
 
+    let output_time: UseStateHandle<f32> = use_state(|| 0.);
+    let output_time_clone = output_time.clone();
+
     let publish_popup = use_state(|| false);
     let publish_popup_clone = publish_popup.clone();
     let publish_popup_clone_clone = publish_popup_clone.clone();
 
-    let dataset: UseStateHandle<Dataset> = use_state(HashMap::new);
+    let dataset: UseStateHandle<Dataset> = use_state(Dataset::new);
     let dataset_clone = dataset.clone();
+
     let window: Window = window().unwrap();
     let document = window.document().unwrap();
     {
@@ -101,11 +92,16 @@ pub fn create_page() -> Html {
         output_img.set(Some(value));
     });
 
+    let output_time_handler = Callback::from(move |value: f32| {
+        output_time.set(value);
+    });
+
     let create_mosaic = MosaicProps {
         resize_size: resize_size_clone.to_string(),
         dataset: (*dataset_clone).clone(),
         tile_size,
         output_img_handler,
+        output_time_handler,
     };
 
     let open_publish_popup = Callback::from(move |_| {
@@ -122,7 +118,7 @@ pub fn create_page() -> Html {
     <div class="body">
         if !*publish_popup_clone_clone {
 
-            <OutputPanel output_img={(*output_img_clone).to_owned()} open_publish_popup={open_publish_popup} />
+            <OutputPanel output_img={(*output_img_clone).to_owned()} output_time={(*output_time_clone).to_owned()} open_publish_popup={open_publish_popup} />
 
             <ControlPanel>
                 // content part of footer
@@ -135,7 +131,6 @@ pub fn create_page() -> Html {
                 <DatasetSelect {dataset_name} />
 
                 // button to create the acutal mosaic
-
                 <CreateMosiac ..create_mosaic />
             </ControlPanel>
         } else {
