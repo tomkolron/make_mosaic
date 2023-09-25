@@ -17,15 +17,16 @@ pub struct MosaicProps {
     pub dataset: Dataset,
     pub tile_size: u32,
     pub output_img_handler: Callback<String>,
+    pub output_time_handler: Callback<f32>,
 }
 
 fn calculate_mosaic(
-    dataset: &HashMap<[i32; 3], ImageBuffer<Rgb<u8>, Vec<u8>>>,
-    tree: KdTree3<[i32; 3]>,
+    dataset: Dataset,
     resize_size: String,
     input_img: String,
     tile_size: u32,
-) -> Result<String, ()> {
+) -> Result<(String, f32), ()> {
+    let start_time = Local::now();
     // clean input image base64
     let input_img = match base64_to_img(&input_img) {
         Some(img) => img,
@@ -39,7 +40,10 @@ fn calculate_mosaic(
     // create empty image for mosaic
     let mut output_image = RgbImage::new(resize_size_int * tile_size, resize_size_int * tile_size);
 
+    // initilize cache
     let mut cached_imgs: HashMap<&Rgb<u8>, [i32; 3]> = HashMap::new();
+
+    let tree = KdTree3::build(dataset.keys().cloned().collect::<Vec<[i32; 3]>>());
 
     // mosaic loop
     for (x, y, pixel) in input_img_resized.enumerate_pixels() {
@@ -64,11 +68,10 @@ fn calculate_mosaic(
 
     let dyn_output: DynamicImage = output_image.try_into().unwrap();
 
-    Ok(img_to_base64(dyn_output.resize(
-        1024,
-        1024,
-        imageops::FilterType::Nearest,
-    )))
+    let base64_img = img_to_base64(dyn_output.resize(1024, 1024, imageops::FilterType::Nearest));
+    let time: f32 = (Local::now() - start_time).num_milliseconds() as f32 / 1000.;
+
+    Ok((base64_img, time))
 }
 
 #[function_component(CreateMosiac)]
@@ -76,13 +79,13 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
     let dataset = props.dataset.clone();
     let resize_size = props.resize_size.clone();
     let tile_size = props.tile_size;
+    let output_time_handler = props.output_time_handler.clone();
     let output_img_prop = props.output_img_handler.clone();
 
     let create_mosaic = move |_| {
         let dataset = dataset.clone();
         let resize_size = resize_size.clone();
 
-        let start_time = Local::now();
         let window: Window = window().unwrap();
         let document = window.document().unwrap();
 
@@ -99,32 +102,26 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
             return specified_error(&document, String::from("First upload a valid image"));
         }
 
-        let tree = KdTree3::build(dataset.keys().cloned().collect::<Vec<[i32; 3]>>());
-
-        let output_img = match calculate_mosaic(
-            &dataset,
-            tree,
+        let (output_img, time) = match calculate_mosaic(
+            dataset,
             resize_size,
             input_img.unwrap().to_string(),
             tile_size,
         ) {
-            Ok(img) => img,
+            Ok((img, time)) => (img, time),
             Err(_) => {
                 return unkown_error(document);
             }
         };
 
-        let time: f32 = (Local::now() - start_time).num_milliseconds() as f32 / 1000.;
-
-        Document::query_selector(&document, ".time")
-            .unwrap()
-            .unwrap()
-            .set_inner_html(&format!("took: {}s", &time));
-
         output_img_prop.emit(output_img.clone());
+        output_time_handler.emit(time)
     };
 
     html! {
+        <>
         <button class="create" onclick={create_mosaic}>{ "Create mosaic" }</button>
+        <div class="ascii"></div>
+        </>
     }
 }
