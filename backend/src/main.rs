@@ -2,13 +2,14 @@ use actix_web::{get, post, web, web::scope, App, HttpResponse, HttpServer};
 use actix_web_lab::web::spa;
 use base64_light::*;
 use clap::Parser;
+use common::Image;
+use diesel::{Connection, Insertable, RunQueryDsl, SqliteConnection};
 use image::EncodableLayout;
-use mysql::prelude::*;
-use mysql::*;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::error::Error;
 use std::fs;
-use common::Image;
+mod schema;
+use schema::imgs;
 
 #[derive(Parser, Debug)]
 struct Args {
@@ -16,18 +17,22 @@ struct Args {
     dev: String,
 }
 
+#[derive(Serialize, Insertable)]
+#[diesel(table_name = imgs)]
+pub struct NewImage<'a> {
+    pub title: &'a str,
+    pub path: &'a str,
+}
+
 #[get("/imgs")]
 async fn get_imgs() -> Result<String, Box<dyn Error>> {
-    let url: String = dotenv::var("DB_URL")?;
+    use schema::imgs::dsl::*;
 
-    let pool = Pool::new(url.as_str())?;
-    let mut conn = pool.get_conn()?;
-    let imgs = conn.query_map("SELECT * from imgs", |(id, title, path)| Image {
-        id,
-        title,
-        path,
-    })?;
-    Ok(serde_json::to_string(&imgs).unwrap())
+    let url: String = dotenv::var("DB_URL")?;
+    let mut conn = SqliteConnection::establish(&url)?;
+    let images = imgs.load::<Image>(&mut conn)?;
+
+    Ok(serde_json::to_string(&images).unwrap())
 }
 
 #[derive(Deserialize)]
@@ -40,13 +45,11 @@ const GALLERY_PATH: &str = "./www/assets/gallery/";
 
 #[post("/upload")]
 async fn upload(data: web::Json<UploadData>) -> Result<HttpResponse, Box<dyn Error>> {
-    let title = data.title.to_string();
+    let input_title = data.title.to_string();
     let base64 = data
         .base64
         .to_string()
-        .replace("data:image/png;base64,", "")
-        .replace("data:image/jpeg;base64,", "");
-
+        .replace("data:image/png;base64,", "");
     let file_number = fs::read_dir(GALLERY_PATH)
         .unwrap()
         .map(|file| {
@@ -68,21 +71,23 @@ async fn upload(data: web::Json<UploadData>) -> Result<HttpResponse, Box<dyn Err
     let bytes = base64_decode(&base64);
 
     let img = image::load_from_memory(bytes.as_bytes()).unwrap();
-    img.save(format!("{}{}.jpg", GALLERY_PATH, file_number))
+    img.save(format!("{}{}.png", GALLERY_PATH, file_number))
         .unwrap();
+
+    use crate::schema::imgs::dsl::*;
+
+    let new_img = NewImage {
+        title: &input_title,
+        path: &format!("{}.png", file_number),
+    };
 
     let url: String = dotenv::var("DB_URL")?;
 
-    let pool = Pool::new(url.as_str()).unwrap();
-    let mut conn = pool.get_conn().unwrap();
-    let _upload: Vec<String> = conn.exec(
-        r"INSERT INTO imgs (title, path)
-            VALUES (:title, :path)",
-        params! {
-            "title" => title,
-            "path" => format!("{}.jpg", file_number)
-        },
-    )?;
+    let mut conn = SqliteConnection::establish(&url)?;
+
+    diesel::insert_into(imgs)
+        .values(new_img)
+        .execute(&mut conn)?;
 
     Ok(HttpResponse::Ok().into())
 }

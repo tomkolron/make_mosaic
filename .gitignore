@@ -8,6 +8,7 @@
 /backend/target
 /backend/Cargo.lock
 /backend/www
+/backend/db.db
 
 /common/target
 /common/Cargo.lock

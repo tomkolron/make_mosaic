@@ -16,3 +16,4 @@ mysql = "24.0.0"
 serde = "1.0.188"
 serde_json = "1.0.105"
 common = { path = "../common" }
+diesel = { version = "2.1.2", features = ["sqlite"] }
