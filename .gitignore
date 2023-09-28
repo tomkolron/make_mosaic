@@ -13,7 +13,6 @@
 /common/target
 /common/Cargo.lock
 
-/db/db_data
 
 /target
 /Cargo.lock

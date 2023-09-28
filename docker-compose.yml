@@ -1,25 +1,12 @@
 version: '3'
 services:
-   db:
-     build: ./db/
-     volumes:
-       - ./db/db_data:/var/lib/mysql
-     restart: always
-     environment:
-       MYSQL_ROOT_PASSWORD: ${DB_PASS}
-       MYSQL_DATABASE: imgs
-       MYSQL_USER: ${DB_USER}
-       MYSQL_PASSWORD: ${DB_PASS}
-     ports:
-       - '3306:3306'
    wasm:
-     depends_on:
-       - db
      build: .
      environment:
        - DB_URL=${DB_URL}
      volumes:
        - ./frontend/assets:/usr/local/bin/www/assets
+       - ./backend/db.db:/usr/local/bin/db.db
      ports:
        - '80:80'
 
