@@ -23,3 +23,4 @@ web-sys = "0.3.61"
 yew = { version = "0.20.0", features = ["csr"] }
 yew-router = "0.17.0"
 common = {path = "../common"}
+oklab = "1.0.0"

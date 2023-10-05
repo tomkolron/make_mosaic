@@ -1,5 +1,6 @@
 use crate::img_utils::{base64_to_img, get_wanted_color, img_to_base64, resize_img};
-use image::{imageops, DynamicImage, ImageBuffer, Rgb, RgbImage};
+use image::{imageops, DynamicImage, ImageBuffer, Pixel, Rgb, RgbImage};
+use oklab::{oklab_to_srgb, srgb_to_oklab, Oklab, RGB};
 use std::collections::{hash_map::Entry, HashMap};
 use yew::prelude::*;
 
@@ -27,6 +28,7 @@ fn calculate_mosaic(
     tile_size: u32,
 ) -> Result<(String, f32), ()> {
     let start_time = Local::now();
+
     // clean input image base64
     let input_img = match base64_to_img(&input_img) {
         Some(img) => img,
@@ -41,22 +43,27 @@ fn calculate_mosaic(
     let mut output_image = RgbImage::new(resize_size_int * tile_size, resize_size_int * tile_size);
 
     // initilize cache
-    let mut cached_imgs: HashMap<&Rgb<u8>, [i32; 3]> = HashMap::new();
+    let mut cached_imgs: HashMap<[i32; 3], [i32; 3]> = HashMap::new();
 
     let tree = KdTree3::build(dataset.keys().cloned().collect::<Vec<[i32; 3]>>());
 
-    // mosaic loop
     for (x, y, pixel) in input_img_resized.enumerate_pixels() {
         let tile_x = (x * tile_size) as i64;
         let tile_y = (y * tile_size) as i64;
+        let pixel = [pixel[0] as i32, pixel[1] as i32, pixel[2] as i32];
 
         match cached_imgs.entry(pixel) {
             Entry::Occupied(e) => {
                 imageops::overlay(&mut output_image, &dataset[e.get()], tile_x, tile_y);
             }
             Entry::Vacant(_) => {
-                let wanted_color = get_wanted_color(&[pixel[0], pixel[1], pixel[2]], &tree);
-                // let img_index = get_wanted_color(&[pixel[0], pixel[1], pixel[2]], &dataset.colors);
+                let pixel = srgb_to_oklab(RGB::new(pixel[0] as u8, pixel[1] as u8, pixel[2] as u8));
+                let pixel = [
+                    (pixel.l * 1000.) as i32,
+                    (pixel.a * 1000.) as i32,
+                    (pixel.b * 1000.) as i32,
+                ];
+                let wanted_color = get_wanted_color(&pixel, &tree);
 
                 let tile_img = &dataset[&wanted_color];
 
@@ -101,7 +108,6 @@ pub fn create_mosaic(props: &MosaicProps) -> Html {
         if input_img.is_none() || input_img.unwrap().is_empty() {
             return specified_error(&document, String::from("First upload a valid image"));
         }
-
         let (output_img, time) = match calculate_mosaic(
             dataset,
             resize_size,
