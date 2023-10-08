@@ -8,6 +8,7 @@ use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
 pub struct GalleryPageProps {
+    #[prop_or(None)]
     pub id: Option<String>,
 }
 
@@ -27,22 +28,19 @@ pub fn gallery_page(props: &GalleryPageProps) -> Html {
     let images = use_state(Vec::new);
     {
         let images = images.clone();
-        use_effect_with_deps(
-            move |_| {
-                let images = images.clone();
-                wasm_bindgen_futures::spawn_local(async move {
-                    let window: Window = window().unwrap();
-                    let document = window.document().unwrap();
-                    match get_imgs().await {
-                        Ok(imgs) => {
-                            images.set(imgs);
-                        }
-                        Err(_) => specified_error(&document, "Api error try later".to_string()),
-                    };
-                });
-            },
-            (),
-        )
+        use_effect_with((), move |_| {
+            let images = images.clone();
+            wasm_bindgen_futures::spawn_local(async move {
+                let window: Window = window().unwrap();
+                let document = window.document().unwrap();
+                match get_imgs().await {
+                    Ok(imgs) => {
+                        images.set(imgs);
+                    }
+                    Err(_) => specified_error(&document, "Api error try later".to_string()),
+                };
+            });
+        })
     }
     let id = props.id.clone();
 

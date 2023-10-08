@@ -58,21 +58,18 @@ pub fn create_page() -> Html {
     {
         let dataset = dataset.clone();
         let document = document.clone();
-        use_effect_with_deps(
-            move |_| {
-                let dataset = dataset.clone();
-                wasm_bindgen_futures::spawn_local(async move {
-                    let data = match get_dataset("emojis".to_string()).await {
-                        Ok(data) => data,
-                        Err(_) => {
-                            return specified_error(&document, "Api error try later".to_string());
-                        }
-                    };
-                    dataset.set(data);
-                });
-            },
-            (),
-        )
+        use_effect_with((), move |_| {
+            let dataset = dataset.clone();
+            wasm_bindgen_futures::spawn_local(async move {
+                let data = match get_dataset("emojis".to_string()).await {
+                    Ok(data) => data,
+                    Err(_) => {
+                        return specified_error(&document, "Api error try later".to_string());
+                    }
+                };
+                dataset.set(data);
+            });
+        })
     }
 
     let resize_size = use_state(|| String::from("128"));

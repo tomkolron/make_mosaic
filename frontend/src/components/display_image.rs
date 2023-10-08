@@ -4,8 +4,10 @@ use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
 pub struct DisplayImgProps {
+    #[prop_or(None)]
     pub img: Option<String>,
-    pub small: Option<bool>,
+    #[prop_or(false)]
+    pub small: bool,
 }
 
 #[function_component(DisplayImg)]
@@ -16,7 +18,7 @@ pub fn display_img(props: &DisplayImgProps) -> Html {
     let handle_img_fullscreen = move |_| {
         let window = window().unwrap();
         let document = window.document().unwrap();
-        if small.is_some() && small.unwrap() {
+        if small {
             return;
         }
 

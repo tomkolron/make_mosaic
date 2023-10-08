@@ -1,6 +1,6 @@
 use crate::img_utils::{base64_to_img, get_wanted_color, img_to_base64, resize_img};
-use image::{imageops, DynamicImage, ImageBuffer, Pixel, Rgb, RgbImage};
-use oklab::{oklab_to_srgb, srgb_to_oklab, Oklab, RGB};
+use image::{imageops, DynamicImage, ImageBuffer, Rgb, RgbImage};
+use oklab::{srgb_to_oklab, RGB};
 use std::collections::{hash_map::Entry, HashMap};
 use yew::prelude::*;
 
