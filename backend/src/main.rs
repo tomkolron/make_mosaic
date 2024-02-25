@@ -41,7 +41,7 @@ struct UploadData {
     base64: String,
 }
 
-const GALLERY_PATH: &str = "./www/assets/gallery/";
+// const GALLERY_PATH: &str = "./www/assets/gallery/";
 
 #[post("/upload")]
 async fn upload(data: web::Json<UploadData>) -> Result<HttpResponse, Box<dyn Error>> {
@@ -50,7 +50,8 @@ async fn upload(data: web::Json<UploadData>) -> Result<HttpResponse, Box<dyn Err
         .base64
         .to_string()
         .replace("data:image/png;base64,", "");
-    let file_number = fs::read_dir(GALLERY_PATH)
+    let gallery_path: String = dotenv::var("GALLERY_PATH")?;
+    let file_number = fs::read_dir(gallery_path)
         .unwrap()
         .map(|file| {
             file.unwrap()
@@ -71,7 +72,8 @@ async fn upload(data: web::Json<UploadData>) -> Result<HttpResponse, Box<dyn Err
     let bytes = base64_decode(&base64);
 
     let img = image::load_from_memory(bytes.as_bytes()).unwrap();
-    img.save(format!("{}{}.png", GALLERY_PATH, file_number))
+    let gallery_path: String = dotenv::var("GALLERY_PATH")?;
+    img.save(format!("{}{}.png", gallery_path, file_number))
         .unwrap();
 
     use crate::schema::imgs::dsl::*;
@@ -102,6 +104,7 @@ async fn main() -> std::io::Result<()> {
     };
 
     if dev {
+        println!("dev mode!");
         return HttpServer::new(|| {
             App::new()
                 .app_data(web::JsonConfig::default().limit(10000000))
