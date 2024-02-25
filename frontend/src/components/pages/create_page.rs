@@ -8,6 +8,33 @@ use web_sys::{window, Window};
 use yew::prelude::*;
 
 async fn get_dataset(dataset_name: String) -> Result<Dataset, Box<dyn std::error::Error>> {
+    // let colors_raw = Request::new(&format!("/datasets/{}_colors.txt", dataset_name))
+    //     .method(Method::GET)
+    //     .send()
+    //     .await?;
+    // let colors = colors_raw
+    //     .text()
+    //     .await?
+    //     .split('\n')
+    //     .filter_map(|line| {
+    //         if line.is_empty() {
+    //             return None;
+    //         }
+    //         let rgb = decode(line).unwrap();
+    //         let color = [rgb[0] as i32, rgb[1] as i32, rgb[2] as i32];
+    //         Some(color)
+    //     })
+    //     .collect::<Vec<[i32; 3]>>();
+    // let images_raw = Request::new(&format!("/datasets/{}.jpeg", dataset_name))
+    //     .method(Method::GET)
+    //     .send()
+    //     .await?
+    //     .binary()
+    //     .await?;
+    // let image = image::load_from_memory(&images_raw)
+    //     .ok()
+    //     .map(|img| img.to_rgb8());
+    //
     let data = Request::new(&format!("/datasets/{}.txt", dataset_name))
         .method(Method::GET)
         .send()
@@ -23,8 +50,8 @@ async fn get_dataset(dataset_name: String) -> Result<Dataset, Box<dyn std::error
             let (hex, base64) = line.split_at(6);
             let rgb = decode(hex).unwrap();
             let color = [rgb[0] as i32, rgb[1] as i32, rgb[2] as i32];
-            let base64 = format!("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQ{}", base64);
-            let img = base64_to_img(base64.as_str()).unwrap();
+            // let base64 = format!("iVBORw0KGgoAAAANSUhEUgAAABAAAAA{}", base64);
+            let img = base64_to_img(base64).unwrap();
             Some((color, img))
         })
         .collect::<Dataset>())

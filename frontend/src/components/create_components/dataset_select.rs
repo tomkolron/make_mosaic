@@ -30,8 +30,8 @@ pub fn dataset_select(props: &DatasetProps) -> Html {
             <p>{"Tile images"}</p>
             <select class="basic_button dataset_select" oninput={handle_dataset_select}>
                 <option value="emojis" selected={true}>{"Emojis"}</option>
-                <option value="cats">{"Cats"}</option>
-                <option value="birds">{"Birds"}</option>
+                <option value="flowers">{"Flowers"}</option>
+                <option value="drawings">{"Drawings"}</option>
             </select>
         </div>
     }

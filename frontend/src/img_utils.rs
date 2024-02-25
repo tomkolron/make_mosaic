@@ -9,11 +9,11 @@ use std::io::Cursor;
 // Takes and image and a 2 u32 vector and returns the resized image
 pub fn resize_img(img: DynamicImage, output_size: u32) -> ImageBuffer<image::Rgb<u8>, Vec<u8>> {
     let mut resize_size = (output_size, output_size);
-    if img.dimensions().0 > img.dimensions().1 {
-        resize_size.0 = img.dimensions().0 - (img.dimensions().1 - output_size);
-    } else {
-        resize_size.1 = img.dimensions().1 - (img.dimensions().0 - output_size);
-    }
+    // if img.dimensions().0 > img.dimensions().1 {
+    //     resize_size.0 = img.dimensions().0 - (img.dimensions().1 - output_size);
+    // } else {
+    //     resize_size.1 = img.dimensions().1 - (img.dimensions().0 - output_size);
+    // }
 
     let (crop_size, resize_size) = match img.dimensions() {
         d if d.0 > d.1 => (

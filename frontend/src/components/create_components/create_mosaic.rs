@@ -1,5 +1,5 @@
 use crate::img_utils::{base64_to_img, get_wanted_color, img_to_base64, resize_img};
-use image::{imageops, DynamicImage, ImageBuffer, Rgb, RgbImage};
+use image::{imageops, DynamicImage, GenericImage, GenericImageView, ImageBuffer, Rgb, RgbImage};
 use std::collections::{hash_map::Entry, HashMap};
 use yew::prelude::*;
 
@@ -26,8 +26,8 @@ fn calculate_mosaic(
     input_img: String,
     tile_size: u32,
 ) -> Result<(String, f32), ()> {
-    let start_time = Local::now();
     // clean input image base64
+    let start_time = Local::now();
     let input_img = match base64_to_img(&input_img) {
         Some(img) => img,
         None => return Err(()),
@@ -68,7 +68,7 @@ fn calculate_mosaic(
 
     let dyn_output: DynamicImage = output_image.try_into().unwrap();
 
-    let base64_img = img_to_base64(dyn_output.resize(1024, 1024, imageops::FilterType::Nearest));
+    let base64_img = img_to_base64(dyn_output);
     let time: f32 = (Local::now() - start_time).num_milliseconds() as f32 / 1000.;
 
     Ok((base64_img, time))
